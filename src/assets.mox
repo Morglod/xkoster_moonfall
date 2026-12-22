@@ -1,0 +1,22 @@
+import "std.mox";
+import "build.mox";
+const rl := import "vendor/raylib.mox";
+
+// The compiler reads these files and puts them into the exe, so the game needs no assets folder.
+const ASSET_LEVEL : []u8 = #run fs_read_file_full(build_resolve_path("../assets/level.bin"));
+const ASSET_TILESET : []u8 = #run fs_read_file_full(build_resolve_path("../assets/tileset.png"));
+const ASSET_SPRITES : []u8 = #run fs_read_file_full(build_resolve_path("../assets/sprites.png"));
+const ASSET_TV_GLASS : []u8 = #run fs_read_file_full(build_resolve_path("../assets/tv_glass.png"));
+const ASSET_TV_BEZEL : []u8 = #run fs_read_file_full(build_resolve_path("../assets/tv_bezel.png"));
+const ASSET_CRT_SHADER : []u8 = #run fs_read_file_full(build_resolve_path("../assets/shaders/crt.fs"));
+const ASSET_GLOW_SHADER : []u8 = #run fs_read_file_full(build_resolve_path("../assets/shaders/glow.fs"));
+
+fn load_texture(png: []u8): rl.Texture {
+    image := rl.LoadImageFromMemory(".png", png.ptr, png.len.cast(i32));
+    defer rl.UnloadImage(image);
+    return rl.LoadTextureFromImage(image);
+}
+
+fn load_shader(fragment_code: []u8): rl.Shader {
+    return rl.LoadShaderFromMemory(nullptr(u8), #temp_c_string(fragment_code));
+}

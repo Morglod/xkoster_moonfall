@@ -1,0 +1,73 @@
+# the 16x16 tile screen from the reference, one block per layer
+
+[sky]
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            sky_01_10    .            .            .            .            .
+.            sky_02_01    .            .            .            sky_02_05    sky_02_06    sky_02_07    sky_02_08    .            .            .            .            .            .            .
+.            .            sky_03_02    sky_03_03    .            sky_03_05    sky_03_06    sky_03_07    sky_03_08    sky_03_09    sky_03_10    .            .            .            .            .
+.            .            .            .            sky_04_04    sky_04_05    sky_04_06    sky_04_07    sky_04_08    sky_04_09    .            .            .            .            .            .
+.            star_a       .            sky_05_03    sky_05_04    .            sky_05_06    sky_05_07    .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            star_big     .            .            .            .            .            .            .            .            .            .
+.            .            .            .            star_b       .            .            .            .            .            .            .            .            .            star_c       .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+
+[back]
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            bg_02_12     .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            bg_03_12     bg_03_13     bg_03_14     .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            bg_04_14     .
+.            .            .            .            .            .            .            .            .            .            .            .            .            bg_05_13     bg_05_14     .
+.            .            .            .            .            .            .            .            curl         .            .            .            .            bg_06_13     .            .
+.            ladder_top   .            .            .            .            .            .            .            dim_block    .            .            .            .            .            .
+.            .            .            .            .            .            .            .            bg_08_08     dim_wall     .            .            .            bg_08_13     .            haze_b
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            haze_b       bg_03_14
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            bg_05_13     bg_05_14
+.            .            .            .            .            .            .            .            .            .            .            .            bg_11_12     .            bg_11_14     .
+dim_brick_a  .            dim_brick_c  .            .            .            .            .            .            .            .            .            .            .            .            .
+dim_brick_f  .            dim_brick_d  dim_brick_b  .            .            .            .            rock_dark    .            .            .            .            .            bg_08_08     pebble_b
+.            .            dim_brick_e  dim_brick_b  dim_brick_d  pebble_c     .            .            .            bg_08_08     .            .            pebble_a     bg_08_08     .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+
+[main]
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            t_06_09      fall_top     t_06_11      .            .            .            .
+leaf_man     .            .            .            .            .            .            .            t_07_08      .            fall         back_top     back_top     t_07_13      .            .
+lantern      ladder       t_08_02      .            .            .            .            .            .            .            fall         back_fall    back_fall    .            .            .
+brick_l      t_09_01      t_09_02      .            .            .            .            .            .            .            fall         back_fall    splash_small .            .            .
+t_10_00      t_10_01      brick_r      brick_slope  .            .            .            .            .            .            fall         back_fall    t_10_12      .            .            .
+t_11_00      t_11_01      t_11_02      brick_top    brick_slope  .            .            pedestal     .            .            fall_base    splash_big   .            .            .            t_11_15
+.            t_10_01      .            rock_dim     ledge_l      ledge_r      fall_top     t_12_07      rock_a       .            .            .            .            .            t_12_14      rock_b
+.            t_13_01      .            .            t_13_04      t_13_05      fall         .            .            .            .            .            .            .            .            .
+.            ladder_end   .            .            .            .            fall         .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            fall_end     .            .            .            .            .            .            .            .            .
+
+[front]
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            surf_b       surf_b       surf_c       .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            f_06_12      surf_b       .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            surf_a       surf_b       .            .            surf_a       surf_a       surf_a       .
+.            .            .            .            .            .            .            .            .            water_l      water_m      water_m      water_m      water_r      .            .
+.            .            .            .            .            .            .            .            .            deep_l       deep_m       f_13_11      f_13_12      deep_r       .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .
+.            .            .            .            .            .            .            .            .            .            .            .            .            .            .            .

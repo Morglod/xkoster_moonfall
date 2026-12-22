@@ -1,0 +1,11 @@
+opus 5.6 xhigh
+23.12.2026
+started 01:14
+done 2:54
+
+this is empty folder. you need to make simple platformer with crt graphics and some tv screen effects that shows some gameboy or that old style graphics from
+  reference. you should split this reference by layers because different layers gives different effects. the scene on reference should look 1 to 1, it is very
+  important. i feel like sprites are 8x8, make a tileset from reference first. and expand location to the right so i can play further. add some simple sounds too.
+  here is the reference: https://i.pinimg.com/originals/37/c1/4f/37c14f71f1f46b509e5b461654d383c9.gif it is animated gif, better pick one frame first. there are also
+  some noise in black parts of gif. for this project use mox and raylib (with shaders). raylib is already part of the mox. here are tutorials:
+  https://mox-lang.dev/tutorials/. mox compiler is in /c/Libs/projects/mox_public/mox.exe. do not stop until reviewer will say it is matched 1 to 1 to reference

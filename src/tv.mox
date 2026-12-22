@@ -1,0 +1,112 @@
+import "std.mox";
+import "./assets.mox";
+const rl := import "vendor/raylib.mox";
+
+const UNIFORM_FLOAT : i32 = 0;
+const UNIFORM_VEC2 : i32 = 1;
+const FILTER_BILINEAR : i32 = 1;
+const WRAP_CLAMP : i32 = 1;
+
+const TV_LENS : i32 = 0;
+const TV_BEAM : i32 = 1;
+const TV_GRAIN : i32 = 2;
+const TV_GLASS : i32 = 3;
+const TV_BEZEL : i32 = 4;
+const TV_EFFECTS : i32 = 5;
+
+const PICTURE : i32 = 128;
+const PICTURE_AREA : rl.Rectangle = .{ 0, 0, 128, -128 };  // render textures are stored upside down
+
+struct Tv {
+    picture: rl.RenderTexture;
+    glow_half: rl.RenderTexture;
+    glow: rl.RenderTexture;
+    glass: rl.Texture;
+    bezel: rl.Texture;
+    crt: rl.Shader;
+    blur: rl.Shader;
+    enabled: [TV_EFFECTS]bool;
+    loc_effects: [TV_EFFECTS]i32;
+    loc_glow: i32;
+    loc_glass: i32;
+    loc_bezel: i32;
+    loc_time: i32;
+    loc_power: i32;
+    loc_glitch: i32;
+    loc_direction: i32;
+    loc_pick_white: i32;
+    power: f32;
+    glitch: f32;
+}
+
+fn set_float(shader: rl.Shader, loc: i32, value: f32) {
+    v := value;
+    rl.SetShaderValue(shader, loc, v.^.cast(*u8), UNIFORM_FLOAT);
+}
+
+fn set_vec2(shader: rl.Shader, loc: i32, value: rl.Vector2) {
+    v := value;
+    rl.SetShaderValue(shader, loc, v.^.cast(*u8), UNIFORM_VEC2);
+}
+
+fn load_smooth_texture(png: []u8): rl.Texture {
+    texture := load_texture(png);
+    rl.SetTextureFilter(texture, FILTER_BILINEAR);
+    rl.SetTextureWrap(texture, WRAP_CLAMP);
+    return texture;
+}
+
+fn tv_init(tv: *Tv) {
+    tv.picture = rl.LoadRenderTexture(PICTURE, PICTURE);
+    tv.glow_half = rl.LoadRenderTexture(PICTURE, PICTURE);
+    tv.glow = rl.LoadRenderTexture(PICTURE, PICTURE);
+    rl.SetTextureFilter(tv.glow.texture, FILTER_BILINEAR);
+    rl.SetTextureWrap(tv.glow.texture, WRAP_CLAMP);
+    tv.glass = load_smooth_texture(ASSET_TV_GLASS);
+    tv.bezel = load_smooth_texture(ASSET_TV_BEZEL);
+
+    tv.crt = load_shader(ASSET_CRT_SHADER);
+    tv.blur = load_shader(ASSET_GLOW_SHADER);
+    tv.loc_effects[TV_LENS] = rl.GetShaderLocation(tv.crt, "useLens");
+    tv.loc_effects[TV_BEAM] = rl.GetShaderLocation(tv.crt, "useBeam");
+    tv.loc_effects[TV_GRAIN] = rl.GetShaderLocation(tv.crt, "useGrain");
+    tv.loc_effects[TV_GLASS] = rl.GetShaderLocation(tv.crt, "useGlass");
+    tv.loc_effects[TV_BEZEL] = rl.GetShaderLocation(tv.crt, "useBezel");
+    tv.loc_glow = rl.GetShaderLocation(tv.crt, "glowTexture");
+    tv.loc_glass = rl.GetShaderLocation(tv.crt, "glassTexture");
+    tv.loc_bezel = rl.GetShaderLocation(tv.crt, "bezelTexture");
+    tv.loc_time = rl.GetShaderLocation(tv.crt, "time");
+    tv.loc_power = rl.GetShaderLocation(tv.crt, "power");
+    tv.loc_glitch = rl.GetShaderLocation(tv.crt, "glitch");
+    tv.loc_direction = rl.GetShaderLocation(tv.blur, "direction");
+    tv.loc_pick_white = rl.GetShaderLocation(tv.blur, "pickWhite");
+    for (i : it_range(TV_EFFECTS)) { tv.enabled[i] = true; }
+}
+
+fn blur_pass(tv: *Tv, from: rl.Texture, to: rl.RenderTexture, direction: rl.Vector2, pick_white: f32) {
+    rl.BeginTextureMode(to);
+    rl.BeginShaderMode(tv.blur);
+    set_vec2(tv.blur, tv.loc_direction, direction);
+    set_float(tv.blur, tv.loc_pick_white, pick_white);
+    rl.DrawTextureRec(from, PICTURE_AREA, .{ 0, 0 }, rl.COLOR_WHITE);
+    rl.EndShaderMode();
+    rl.EndTextureMode();
+}
+
+fn tv_prepare(tv: *Tv) {
+    blur_pass(tv, tv.picture.texture, tv.glow_half, .{ 1, 0 }, 1);
+    blur_pass(tv, tv.glow_half.texture, tv.glow, .{ 0, 1 }, 0);
+}
+
+fn tv_draw(tv: *Tv, target: rl.Rectangle, time: f32) {
+    rl.BeginShaderMode(tv.crt);
+    for (i : it_range(TV_EFFECTS)) { set_float(tv.crt, tv.loc_effects[i], select(tv.enabled[i], 0.0f, 1.0f)); }
+    set_float(tv.crt, tv.loc_time, time);
+    set_float(tv.crt, tv.loc_power, tv.power);
+    set_float(tv.crt, tv.loc_glitch, tv.glitch);
+    rl.SetShaderValueTexture(tv.crt, tv.loc_glow, tv.glow.texture);
+    rl.SetShaderValueTexture(tv.crt, tv.loc_glass, tv.glass);
+    rl.SetShaderValueTexture(tv.crt, tv.loc_bezel, tv.bezel);
+    rl.DrawTexturePro(tv.picture.texture, PICTURE_AREA, target, .{ 0, 0 }, 0, rl.COLOR_WHITE);
+    rl.EndShaderMode();
+}

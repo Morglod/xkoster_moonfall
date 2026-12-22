@@ -1,0 +1,192 @@
+import "std.mox";
+import "std/random.mox";
+import "./assets.mox";
+import "./level.mox";
+import "./sound.mox";
+import "./world.mox";
+import "./script.mox";
+import "./tv.mox";
+const rl := import "vendor/raylib.mox";
+
+const STEP : f32 = 0.016666667f;
+const WARM_UP_TIME : f32 = 0.9f;
+
+const GAMEPAD_UP : i32 = 1;
+const GAMEPAD_RIGHT : i32 = 2;
+const GAMEPAD_DOWN : i32 = 3;
+const GAMEPAD_LEFT : i32 = 4;
+const GAMEPAD_X : i32 = 8;
+const GAMEPAD_A : i32 = 7;
+
+game_level : Level = 0;
+game_audio : Audio = 0;
+game_world : World = 0;
+game_tv : Tv = 0;
+
+fn held(key: i32, other_key: i32, button: i32): bool {
+    return rl.IsKeyDown(key) || rl.IsKeyDown(other_key) || rl.IsGamepadButtonDown(0, button);
+}
+
+fn read_input(old: Input): Input {
+    input : Input = 0;
+    input.left = held(rl.KEY_LEFT, rl.KEY_A, GAMEPAD_LEFT);
+    input.right = held(rl.KEY_RIGHT, rl.KEY_D, GAMEPAD_RIGHT);
+    input.up = held(rl.KEY_UP, rl.KEY_W, GAMEPAD_UP);
+    input.down = held(rl.KEY_DOWN, rl.KEY_S, GAMEPAD_DOWN);
+    input.jump = held(rl.KEY_Z, rl.KEY_SPACE, GAMEPAD_A);
+    input.jump_pressed = input.jump && !old.jump;
+    input.attack_pressed = rl.IsKeyPressed(rl.KEY_X) || rl.IsKeyPressed(rl.KEY_J) || rl.IsGamepadButtonPressed(0, GAMEPAD_X);
+    return input;
+}
+
+fn fit_picture(width: f32, height: f32): rl.Rectangle {
+    scale := min(width / 4.0f, height / 3.0f);
+    w := scale * 4.0f;
+    h := scale * 3.0f;
+    return .{ (width - w) * 0.5f, (height - h) * 0.5f, w, h };
+}
+
+fn render_picture() {
+    rl.BeginTextureMode(game_tv.picture);
+    world_draw(game_world.^);
+    rl.EndTextureMode();
+    tv_prepare(game_tv.^);
+}
+
+fn save_texture(target: rl.RenderTexture, path: []u8) {
+    image := rl.LoadImageFromTexture(target.texture);
+    rl.ImageFlipVertical(image.^);
+    rl.ExportImage(image, #temp_c_string(path));
+    rl.UnloadImage(image);
+}
+
+fn env_number(text: []u8): f32 {
+    value : f64 = 0;
+    if (!parse_float(text, value.^)) { println("not a number: {}", .{ text }); }
+    return value.cast(f32);
+}
+
+// XK_SHOT=out.png saves one frame and quits.
+// XK_TIME=seconds, XK_INPUT=letters (see script.mox), XK_WIDTH=pixels, XK_RAW=1 picture without the TV, XK_AT=x start position, XK_PEACE=1 no enemies, XK_POWER=0..1 and XK_GLITCH=0..1 TV state
+fn save_shot(path: []u8) {
+    script := os_get_env("XK_INPUT");
+    seconds_text := os_get_env("XK_TIME");
+    width_text := os_get_env("XK_WIDTH");
+    seconds : f32 = script.len.cast(f32) * INPUT_CHUNK.cast(f32) * STEP;
+    if (seconds_text.len > 0) { seconds = env_number(seconds_text); }
+    width : i32 = 480;
+    if (width_text.len > 0) { width = env_number(width_text).cast(i32); }
+
+    at_text := os_get_env("XK_AT");
+    if (at_text.len > 0) { game_world.player.x = env_number(at_text); }
+    if (os_get_env("XK_PEACE").len > 0) { remove_enemies(game_world.^); }
+
+    input : Input = 0;
+    for (step : it_range(round(seconds / STEP).cast(i32))) {
+        input = scripted_input(script, step, input);
+        world_update(game_world.^, input, STEP);
+    }
+    power_text := os_get_env("XK_POWER");
+    glitch_text := os_get_env("XK_GLITCH");
+    game_tv.power = 1;
+    if (power_text.len > 0) { game_tv.power = env_number(power_text); }
+    if (glitch_text.len > 0) { game_tv.glitch = env_number(glitch_text); }
+    render_picture();
+    player := game_world.player.^;
+    println("player {} {} health {} gems {} won {}", .{ player.x, player.y, player.health, player.gems, game_world.won });
+
+    if (os_get_env("XK_RAW").len > 0) {
+        save_texture(game_tv.picture, path);
+        return;
+    }
+    output := rl.LoadRenderTexture(width, width * 3 / 4);
+    rl.BeginTextureMode(output);
+    tv_draw(game_tv.^, .{ 0, 0, width.cast(f32), (width * 3 / 4).cast(f32) }, game_world.time);
+    rl.EndTextureMode();
+    save_texture(output, path);
+}
+
+fn toggle_effects() {
+    keys : [TV_EFFECTS]i32 = .{ rl.KEY_ONE, rl.KEY_TWO, rl.KEY_THREE, rl.KEY_FOUR, rl.KEY_FIVE };
+    for (i : it_range(TV_EFFECTS)) {
+        if (rl.IsKeyPressed(keys[i])) { game_tv.enabled[i] = !game_tv.enabled[i]; }
+    }
+}
+
+fn pick_window_size() {
+    monitor := rl.GetCurrentMonitor();
+    monitor_w := rl.GetMonitorWidth(monitor);
+    monitor_h := rl.GetMonitorHeight(monitor);
+    if (monitor_h < 1180 || monitor_w < 1440) { return; }
+    rl.SetWindowSize(1440, 1080);
+    rl.SetWindowPosition((monitor_w - 1440) / 2, (monitor_h - 1080) / 2);
+}
+
+fn play_game() {
+    pick_window_size();
+    audio_init(game_audio.^);
+    audio_play(game_audio.^, SFX_POWER);
+
+    input : Input = 0;
+    waiting : f32 = 0;
+    tv_time : f32 = 0;
+    while (!rl.WindowShouldClose()) {
+        dt := min(rl.GetFrameTime(), 0.1f);
+        tv_time += dt;
+        game_tv.power = min(tv_time / WARM_UP_TIME, 1.0f);
+
+        toggle_effects();
+        if (rl.IsKeyPressed(rl.KEY_F11)) { rl.ToggleBorderlessWindowed(); }
+        if (rl.IsKeyPressed(rl.KEY_R)) { world_reset(game_world.^); }
+
+        fresh := read_input(input);
+        input.jump_pressed = input.jump_pressed || fresh.jump_pressed;
+        input.attack_pressed = input.attack_pressed || fresh.attack_pressed;
+        fresh.jump_pressed = input.jump_pressed;
+        fresh.attack_pressed = input.attack_pressed;
+        input = fresh;
+
+        waiting += dt;
+        while (waiting >= STEP) {
+            waiting -= STEP;
+            if (game_tv.power >= 1.0f) { world_update(game_world.^, input, STEP); }
+            input.jump_pressed = false;
+            input.attack_pressed = false;
+        }
+        audio_update_ambient(game_audio.^, world_water_level(game_world.^) * game_tv.power);
+        game_tv.glitch = clamp(game_world.shake * 1.6f, 0.0f, 0.5f);
+
+        render_picture();
+        rl.BeginDrawing();
+        rl.ClearBackground(rl.COLOR_BLACK);
+        tv_draw(game_tv.^, fit_picture(rl.GetScreenWidth().cast(f32), rl.GetScreenHeight().cast(f32)), tv_time);
+        rl.EndDrawing();
+    }
+    rl.CloseAudioDevice();
+}
+
+#linkc fn main(): i32 {
+    shot := os_get_env("XK_SHOT");
+    rl.SetTraceLogLevel(4);
+    flags := rl.RaylibConfigFlags.VSYNC_HINT.cast(u32) | rl.RaylibConfigFlags.WINDOW_RESIZABLE.cast(u32);
+    if (shot.len > 0) { flags = rl.RaylibConfigFlags.WINDOW_HIDDEN.cast(u32); }
+    rl.SetConfigFlags(flags);
+    rl.InitWindow(960, 720, "Moonfall - arrows move, Z jump, X hit, 1-5 TV layers, R restart");
+    defer rl.CloseWindow();
+
+    level_load(game_level.^);
+    prng_reset_default(7);
+    game_world.level = game_level.^;
+    game_world.audio = game_audio.^;
+    game_world.sprites = load_texture(ASSET_SPRITES);
+    world_reset(game_world.^);
+    tv_init(game_tv.^);
+
+    if (shot.len > 0) {
+        save_shot(shot);
+        return 0;
+    }
+    prng_reset_default(time_unix_ms().cast(u64));
+    play_game();
+    return 0;
+}

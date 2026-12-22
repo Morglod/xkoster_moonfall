@@ -1,0 +1,128 @@
+import "std.mox";
+import "./assets.mox";
+const rl := import "vendor/raylib.mox";
+
+const CELL : i32 = 8;
+const VIEW : i32 = 128;
+const VIEW_CELLS : i32 = 16;
+
+const LAYER_SKY : i32 = 0;
+const LAYER_BACK : i32 = 1;
+const LAYER_MAIN : i32 = 2;
+const LAYER_FRONT : i32 = 3;
+
+const SOLID_NONE : i32 = 0;
+const SOLID_FULL : i32 = 1;
+const SOLID_ONE_WAY : i32 = 2;
+const SOLID_LADDER : i32 = 3;
+const SOLID_LADDER_TOP : i32 = 4;
+const SOLID_SHALLOW : i32 = 5;
+const SOLID_SPIKES : i32 = 6;
+
+const SHALLOW_FLOOR : i32 = 4;
+
+const KIND_WATER : i32 = 1;
+const KIND_SPLASH : i32 = 2;
+const KIND_SLOW : i32 = 3;
+
+// timings are measured from the reference gif
+const WATER_STEP : f32 = 0.077f;
+const SLOW_STEP : f32 = 0.4f;
+
+const SHEET_COLS : i32 = 16;
+const HEADER_SIZE : i64 = 12;
+const ENTITY_SIZE : i64 = 6;
+
+struct Entity {
+    kind: i32;
+    x: i32;
+    y: i32;
+}
+
+struct Level {
+    data: *u8;
+    tile_count: i32;
+    sky_w: i32;
+    w: i32;
+    h: i32;
+    entity_count: i32;
+    kinds_at: i64;
+    layers_at: [4]i64;
+    solid_at: i64;
+    entities_at: i64;
+    tileset: rl.Texture;
+}
+
+fn byte_at(data: *u8, at: i64): i32 {
+    p := byte_offset(data, at);
+    return p.*.cast(i32);
+}
+
+fn word_at(data: *u8, at: i64): i32 {
+    return byte_at(data, at) + byte_at(data, at + 1) * 256;
+}
+
+fn level_load(level: *Level) {
+    level.data = ASSET_LEVEL.ptr;
+    level.tile_count = word_at(level.data, 4);
+    level.sky_w = byte_at(level.data, 6);
+    level.w = byte_at(level.data, 7);
+    level.h = byte_at(level.data, 8);
+    level.entity_count = word_at(level.data, 10);
+
+    level.kinds_at = HEADER_SIZE;
+    at : i64 = HEADER_SIZE + level.tile_count.cast(i64);
+    for (layer : it_range(4i32)) {
+        level.layers_at[layer] = at;
+        at += (layer_width(level, layer) * level.h * 2).cast(i64);
+    }
+    level.solid_at = at;
+    level.entities_at = at + (level.w * level.h).cast(i64);
+    level.tileset = load_texture(ASSET_TILESET);
+}
+
+fn layer_width(level: *Level, layer: i32): i32 {
+    return select(layer == LAYER_SKY, level.w, level.sky_w);
+}
+
+fn level_entity(level: *Level, i: i32): Entity {
+    at := level.entities_at + i.cast(i64) * ENTITY_SIZE;
+    return .{ kind = word_at(level.data, at), x = word_at(level.data, at + 2), y = word_at(level.data, at + 4) };
+}
+
+fn level_solid(level: *Level, cx: i32, cy: i32): i32 {
+    if (cx < 0 || cx >= level.w) { return SOLID_FULL; }
+    if (cy < 0 || cy >= level.h) { return SOLID_NONE; }
+    return byte_at(level.data, level.solid_at + (cy * level.w + cx).cast(i64));
+}
+
+fn cell_of(v: f32): i32 {
+    return floor(v / 8.0f).cast(i32);
+}
+
+fn level_solid_at(level: *Level, x: f32, y: f32): i32 {
+    return level_solid(level, cell_of(x), cell_of(y));
+}
+
+fn tile_step(kind: i32, time: f32): i32 {
+    if (kind == KIND_WATER) { return floor(time / WATER_STEP).cast(i32) % 4; }
+    if (kind == KIND_SPLASH) { return floor(time / WATER_STEP).cast(i32) % 12; }
+    if (kind == KIND_SLOW) { return floor(time / SLOW_STEP).cast(i32) % 2; }
+    return 0;
+}
+
+fn level_draw_layer(level: *Level, layer: i32, scroll: i32, time: f32) {
+    width := layer_width(level, layer);
+    first := scroll / CELL;
+    for (cy : it_range(level.h)) {
+        for (i : it_range(VIEW_CELLS + 1)) {
+            cx := first + i;
+            if (cx >= width) { continue; }
+            tile := word_at(level.data, level.layers_at[layer] + ((cy * width + cx) * 2).cast(i64));
+            if (tile == 0) { continue; }
+            tile += tile_step(byte_at(level.data, level.kinds_at + tile.cast(i64)), time);
+            source := rl.Rectangle.{ (tile % SHEET_COLS * CELL).cast(f32), (tile / SHEET_COLS * CELL).cast(f32), 8, 8 };
+            rl.DrawTextureRec(level.tileset, source, .{ (cx * CELL - scroll).cast(f32), (cy * CELL).cast(f32) }, rl.COLOR_WHITE);
+        }
+    }
+}

@@ -1,0 +1,110 @@
+import "std.mox";
+import "../src/level.mox";
+import "../src/sound.mox";
+import "../src/world.mox";
+import "../src/script.mox";
+const rl := import "vendor/raylib.mox";
+
+// Plays the level with the real game code (without enemies) and prints an input script that reaches the gate.
+
+const MAX_NODES : i32 = 1500000;
+const GOAL_X : i32 = 121 * CELL + 4;
+const NO_NODE : i32 = -1;
+
+struct Node {
+    player: Player;
+    parent: i32;
+    next: i32;
+    letter: u8;
+}
+
+const KEY_X : i32 = 520;
+const KEY_Y : i32 = 100;
+const KEY_V : i32 = 16;
+
+check_level_data : Level = 0;
+check_audio : Audio = 0;
+check_world : World = 0;
+
+fn node_key(player: *Player): i64 {
+    kx := clamp((player.x / 2.0f).cast(i32), 0, KEY_X - 1);
+    ky := clamp((player.y / 2.0f).cast(i32) + 20, 0, KEY_Y - 1);
+    kv := clamp((player.vy / 25.0f).cast(i32) + 8, 0, KEY_V - 1);
+    state := select(player.on_ground, 0i32, 1i32) + select(player.climbing, 0i32, 2i32);
+    return (((kx * KEY_Y + ky) * KEY_V + kv) * 4 + state).cast(i64);
+}
+
+fn print_route(nodes: *Node, last: i32) {
+    letters : [4096]u8 = 0;
+    count : i64 = 0;
+    at := last;
+    while (at > 0) {
+        letters[count] = type_offset(nodes, at.cast(i64)).letter;
+        count += 1;
+        at = type_offset(nodes, at.cast(i64)).parent;
+    }
+    route : [4096]u8 = 0;
+    for (i : it_range(count)) { route[i] = letters[count - 1 - i]; }
+    println("route {}", .{ slice(route[0].^, count) });
+}
+
+#linkc fn main(): i32 {
+    rl.SetTraceLogLevel(4);
+    rl.SetConfigFlags(rl.RaylibConfigFlags.WINDOW_HIDDEN.cast(u32));
+    rl.InitWindow(64, 64, "check");
+    defer rl.CloseWindow();
+    level_load(check_level_data.^);
+    check_world.level = check_level_data.^;
+    check_world.audio = check_audio.^;
+    world_reset(check_world.^);
+    remove_enemies(check_world.^);
+
+    nodes := rl.MemAlloc((MAX_NODES.cast(i64) * sizeof_type(Node)).cast(u32)).cast(*Node);
+    seen := rl.MemAlloc((KEY_X * KEY_Y * KEY_V * 4).cast(u32));
+    buckets := rl.MemAlloc((1024 * 4).cast(u32)).cast(*i32);
+    for (i : it_range(1024i64)) { type_offset(buckets, i).* = NO_NODE; }
+
+    type_offset(nodes, 0).* = .{ player = check_world.player, parent = NO_NODE, next = NO_NODE, letter = char(".") };
+    type_offset(buckets, 40).* = 0;
+    count : i32 = 1;
+    best : i32 = 40;
+    letters := "rjluikd.";
+
+    while (count < MAX_NODES - 8) {
+        bucket : i32 = 1023;
+        while (bucket >= 0 && type_offset(buckets, bucket.cast(i64)).* == NO_NODE) { bucket -= 1; }
+        if (bucket < 0) { break; }
+        current := type_offset(buckets, bucket.cast(i64)).*;
+        node := type_offset(nodes, current.cast(i64));
+        type_offset(buckets, bucket.cast(i64)).* = node.next;
+
+        for (letter_at : iterate(letters)) {
+            letter := letter_at.*;
+            check_world.player = node.player;
+            nothing : Input = 0;
+            input := letter_input(node.letter, 1, nothing);
+            for (step : it_range(INPUT_CHUNK)) {
+                input = letter_input(letter, step, input);
+                update_player(check_world.^, input, 0.016666667f);
+            }
+            player := check_world.player.^;
+            if (player.health < MAX_HEALTH) { continue; }
+            place := byte_offset(seen, node_key(player));
+            if (place.* != 0) { continue; }
+            place.* = 1;
+            x := clamp(player.x.cast(i32), 0, 1023);
+            slot := type_offset(buckets, x.cast(i64));
+            type_offset(nodes, count.cast(i64)).* = .{ player = player.*, parent = current, next = slot.*, letter = letter };
+            slot.* = count;
+            if (x > best) { best = x; }
+            if (x >= GOAL_X && player.on_ground) {
+                println("level can be finished, {} states checked", .{ count });
+                print_route(nodes, count);
+                return 0;
+            }
+            count += 1;
+        }
+    }
+    println("STUCK: best x {} (tile {}), {} states checked", .{ best, best / CELL, count });
+    return 1;
+}

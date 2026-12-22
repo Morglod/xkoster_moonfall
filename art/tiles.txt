@@ -1,0 +1,1084 @@
+# 8x8 tiles read back from reference/frame.png
+# . transparent   , dark (opaque)   o dim   g green   # white
+# @name kind   kind: - still, q 4 steps (water), t 12 steps (big splash), s 2 slow steps
+
+@star_a -
+........
+........
+........
+........
+...og...
+...oo...
+........
+........
+
+@curl -
+...oo...
+..o..o..
+..o...oo
+...o....
+......oo
+.....o..
+........
+..ooo...
+
+@leaf_man -
+ggo.....
+ggggo...
+ggggg...
+ggggg...
+.og,,g..
+.o,ggo..
+.o,,oooo
+.ooooo..
+
+@ladder_top -
+........
+........
+........
+........
+........
+.oo..oo.
+ooo.ooo.
+oo....o.
+
+@star_big s
+...o.... ...o....
+...o.... ...g....
+..ogo... ..o#o...
+ogg#ggo. og###go.
+..og.... ..o#o...
+...o.... ...g....
+...o.... ...o....
+........ ........
+
+@dim_block -
+o.......
+..ooooo.
+.ooooooo
+.ooooooo
+ooooooo.
+oooooooo
+ooooooo.
+...o.o..
+
+@back_top q
+gggggggg gggggggg gggggggg gggggggg
+gggggggg gggggggg gggggggg gggggggg
+ogggggog oggogggo gggggggg ogogogoo
+ogogogog ogggogog oogggogo gggggggg
+ggoggogg ogogooog ogooogoo ogoooooo
+ogoooooo ogoggogg ogogogog ooogooog
+ooooogoo oooooooo ogogogog ogooogoo
+ogogooog oooooooo ooooooog ogogogog
+
+@lantern -
+g######g
+#gggggg#
+ggoooogg
+goo,ooog
+goooooog
+goooooog
+ggoooogg
+,gggggg,
+
+@ladder -
+,gggggg,
+,o,,,,o,
+,gggggg,
+,o,,,,,,
+,gggggg,
+,o,,,,,,
+,gggggg,
+oo,,,,o,
+
+@star_b s
+........ ........
+........ ..o.....
+..o..... .ooo....
+........ ..o.....
+........ ........
+....o#o. .....#..
+.....o.. .....o..
+........ ........
+
+@dim_wall -
+oo.ooooo
+.......o
+ooooo.oo
+ooooo.oo
+ooooo.oo
+........
+oo.ooooo
+oo.ooooo
+
+@back_fall q
+ogooogoo ogoooooo oooooooo ogogogog
+ogogogog ooogogog oooooooo ooogooog
+ogogogog og,oogoo og,oogoo ooooogoo
+ooogogog ogogogog oo,gooog oo,ooooo
+oooooooo ogogooog og,oogoo og,ooooo
+ogoooooo ooooooog ogogogog oo,gooog
+oo,oogoo oooooooo ogogogog og,oogoo
+ooogooog oo,ooooo ooooooog ogogogog
+
+@star_c -
+........
+..o.....
+.ogo....
+..o.....
+........
+.....g..
+........
+........
+
+@haze_b -
+........
+........
+....o.o.
+...o.o.o
+..o.o.o.
+...o.o.o
+..o.o.o.
+...o.o..
+
+@brick_l -
+gggggogo
+o,,,oooo
+ggogggoo
+ggogggoo
+ggogggoo
+oooo,ooo
+gggggogo
+gggggogo
+
+@splash_small q
+ogooogoo ogoooooo oooooooo ogogogog
+ogogogog ooogogog oooooooo ooogooog
+ogogogog ogooogoo ogooogoo ooooogoo
+oog##gog ogogogog ooogooog oooooooo
+oooooooo ogogooog oggoggoo og####go
+ogogogoo ooogogog g######g ooggogog
+g######g ######## ######## ########
+######## ######## ######## ########
+
+@brick_r -
+ogoggggg
+,,oo,,,,
+,ogggogg
+,oggg,gg
+,ogggogg
+,,,,oooo
+,g,ggggg
+og,ggggg
+
+@brick_slope -
+........
+........
+.gggo...
+.ggggoo.
+ogggg,oo
+,,,,o,,o
+gg,ogggg
+ggoggggg
+
+@brick_top -
+ggoggggg
+oooo,,,o
+ggggg,gg
+gggggogg
+gggggogg
+,,,,o,oo
+ggoggggg
+ggoggggg
+
+@pedestal -
+g######g
+#ggooog#
+o,,,,o,o
+g,,gg,,g
+g,oggo,g
+go#oogog
+o#o,,ogo
+googgo,g
+
+@surf_a q
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+gggg###g ##gggg## ###ggggg gg###ggg
+
+@surf_b q
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+gg####gg g######g ######gg g####ggg
+
+@fall_base q
+g#g#g#g# g#ggg#gg g#gggggg gggggggg
+ggg#ggg# g#g#g#g# ggg#g#g# gggggggg
+ggggg#gg g#g#g#g# g#ggg#gg g#ggg#gg
+gggggggg gg####g# g#g#g#g# ggg#ggg#
+g######g gggggggg g#g#ggg# g#ggg#gg
+ggg#ggg# g#gggggo ggggggg# ########
+######## g######g ######## ########
+######## ######## ######## ########
+
+@splash_big t
+ogooogoo ogoooooo oooooooo ogogogog ogooogoo ogoooooo oooooooo ogogogog ogooogoo ogoooooo oooooooo ogogogog
+ogogogog ooogogog ogoooogo ogogoogg ogogogog ooogogog oooooooo ooogooog ogogoggg ogogoggg oooooooo ooogooog
+ogogogog ogogogoo o#oo#g#o ooooggoo ooogogog ogooogoo ogooogoo oogoggoo o#og#g#g ooooggoo ooooogoo ooooogoo
+oog##gog og####gg ##gg#o#g oooo#ooo oog##gog ogogogog ooogooog og####go ##g##o#g ogog#gog ooogooog o,oooooo
+oooooooo g######g ###g#g#g og####oo oooooooo ogogooog ogogogoo g######g ###g#g#g ogogooog ogooogoo og####go
+ogog,goo ######## ######## ogoggogg ogoooooo googooog g######g ######## ######## ogoggogg g######g oogggoog
+g######g ######## ######## g#og###g g######g ######## ######## ######## ######## g#og###g ######## ########
+g######g ######## ######## ######## gggo#ggo ######## g######g ######## ######## ######## gggo#ggo ########
+
+@dim_brick_a -
+.o.o.o.o
+........
+.oooo.oo
+.oooo.oo
+.oooo.oo
+........
+.o.ooooo
+.o.ooooo
+
+@dim_brick_c -
+.o.ooo..
+........
+....oooo
+....ooo.
+....ooo.
+........
+oo.ooo..
+oo.ooo..
+
+@rock_dim -
+..ogg...
+.oggoogo
+oggooogg
+oooooooo
+o,ooggoo
+..oooogo
+...ooooo
+........
+
+@ledge_l -
+og######
+o####g##
+o####gg#
+oogogoog
+oogggogg
+oooooooo
+ogoggggg
+ogoggggg
+
+@ledge_r -
+########
+#####g##
+####ggg#
+gggoooog
+gggggogg
+o,,,oooo
+ggoggggg
+ggoggggg
+
+@fall_top q
+######## ######## ######## ########
+######## ######## ######## ########
+g#g#g#gg g#####g# g##g###g ########
+######## g#g#g#g# g###g#g# gg###g#g
+g#gggggg ##g##g## g#g#ggg# g#ggg#gg
+ggg#ggg# g#gggggg g#g##g## g#g#g#g#
+g#ggg#gg ggggg#gg gggggggg g#g#g#g#
+g#g#g#g# g#g#ggg# gggggggg ggggggg#
+
+@rock_a q
+ooog##oo ooog##oo ooog##oo ooog##oo
+g#oggg#o g#oggg#o g#oggg#o g#oggg#o
+#googggo #googggo #goggggo #googggo
+oooooooo gooooogo oooooooo oooggooo
+oo###goo oo##gooo go##gogo oo##gooo
+ogoooo,o ogooog,o ,goooo,o ggoooooo
+ogooooo, ogoooo,. og,oog.. ogoooo,o
+ooooo,,o .oooo,o. .oooo... oooooo..
+
+@water_l -
+ogoggggg
+.ooooogg
+..oooooo
+..oooooo
+....oooo
+.....ooo
+.....ooo
+.....ooo
+
+@water_m q
+gggggggg gggggggg gggggggg gggggggg
+ggggoooo ogggoooo oogogooo ogggggoo
+oggggggg gggggggo gggggggo oggggggg
+ogoogggg oooogggo ooogggoo oogggggo
+oooooooo oooooooo oooooooo oooooooo
+ogggoooo oggooooo ogggoooo ooggoooo
+ooooogoo oooooogo oooooogo ooooogoo
+oooooooo oooooooo oooooooo oooooooo
+
+@water_r q
+gggggogo gggggogo gggggogo gggggogo
+ogggooo, ogggooo, ogggoo., ogggoo.,
+oooooo,o oooooo,o oooooo,o oooooo,o
+ooooo... ooooo... ooooo... ooooo...
+ooooo... ooooo... ooooo... ooooo...
+ooooo... ooooo... ooooo... ooooo...
+ooooo... ooooo... ooooo... ooooo...
+oooo.... oooo.... oooo.... oooo....
+
+@rock_b -
+oo##gooo
+o#gggo#g
+ogggoog#
+oooooo,o
+ooog##oo
+o,oooogo
+..oooogo
+...ooo..
+
+@dim_brick_f -
+........
+........
+.ooo....
+.oooo...
+.oooo...
+........
+.o..oooo
+.o.ooooo
+
+@dim_brick_d -
+.o.ooooo
+........
+..ooo...
+..ooo...
+..ooo...
+........
+.o.ooooo
+.o.ooooo
+
+@dim_brick_b -
+oo.ooooo
+........
+ooooo.oo
+ooooo.oo
+ooooo.oo
+........
+oo.ooooo
+oo.ooooo
+
+@fall q
+g#g#g#g# g#ggg#gg g#gggggg gggggggg
+ggg#ggg# g#g#g#g# ggg#g#g# gggggggg
+ggggg#gg g#g#g#g# g#ogg#gg g#ogg#gg
+ggoggggg ggg#g#g# g#g#g#g# ggo#ggg#
+g#oggggg gggggggg g#g#ggg# g#ogg#gg
+ggo#ggg# g#gggggg ggggggg# g#g#g#g#
+g#ogg#gg ggogg#gg gggggggg g#g#g#g#
+g#g#g#g# ggg#ggg# ggoggggg ggggggg#
+
+@rock_dark -
+........
+..ooo.o.
+.oooo.oo
+.o....oo
+...ooo..
+...oooo.
+....ooo.
+........
+
+@deep_l -
+.....ooo
+......oo
+........
+........
+o.......
+........
+........
+........
+
+@deep_m -
+oooooooo
+oooooooo
+..,,,,,,
+..oooooo
+..,,,...
+..ooo...
+........
+........
+
+@deep_r -
+oo......
+o.......
+........
+........
+........
+........
+........
+........
+
+@pebble_b -
+o.o.....
+........
+........
+...oo...
+...oo...
+........
+........
+........
+
+@ladder_end -
+.gggggg.
+.,,,,,,.
+.oo,ggg.
+.ggg,,,.
+..,,,,,.
+..,,,gg.
+..,gg,o.
+..g.....
+
+@dim_brick_e -
+........
+...oooo.
+...oooo.
+...oooo.
+...oooo.
+.oo.....
+.oo.....
+........
+
+@pebble_c -
+........
+.oo.....
+.oo.....
+........
+....ooo.
+....ooo.
+....ooo.
+........
+
+@pebble_a -
+........
+........
+........
+...oo...
+...oo...
+........
+........
+........
+
+@fall_end q
+ogooogoo .gooo,oo o,o,oo,o .g,g,g,g
+,g,g,g,g o,,g,g,g ,o,o,ooo o,og,oog
+og,g,g,g og,,og,o og,oog,o ooo,og,o
+o,og,g,g ,g,g,g,g ,,.g,oog ,o,o,ooo
+ooo,oooo ,gogooog og,,ogoo og,ooooo
+,g,ooooo oo,,ooog ,g,g,g,g o,,gooog
+oo,,ogoo oooooooo og,gogog .g,,ogoo
+.o,g,o,g .o,,,ooo .....o,g .g,g,g,g
+
+@sky_01_10 s
+........ ........
+........ ........
+........ ..oo....
+........ ..o.....
+........ ........
+....o#o. .....#..
+.....o.. .....o..
+........ ........
+
+@sky_02_01 -
+........
+........
+........
+........
+.o......
+..o.....
+.....o..
+.....ooo
+
+@sky_02_05 -
+........
+........
+.......g
+.....ggg
+....gggg
+...ggggg
+...ggggg
+..gggggg
+
+@sky_02_06 -
+...ogggg
+.ggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+
+@sky_02_07 -
+ggggoo..
+gggggggo
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+
+@sky_02_08 -
+........
+........
+go......
+ggg.....
+gggg....
+ggggg...
+ggggg...
+gggggg..
+
+@bg_02_12 -
+.oo.....
+.oooo.oo
+..ooooo.
+....oo..
+.oo.oo..
+o.o.oo..
+..oooo..
+..oooo..
+
+@sky_03_02 -
+.o......
+.oo.....
+........
+........
+oooo....
+..ooo...
+...ooo..
+....oooo
+
+@sky_03_03 -
+........
+........
+........
+........
+oo......
+.oo.....
+....oo..
+.....ooo
+
+@sky_03_05 -
+.ogggggg
+.ggggggg
+oggggggg
+oggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+
+@sky_03_06 -
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+
+@sky_03_07 -
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+ggggggg.
+ggggggoo
+ggggggoo
+ggggggoo
+
+@sky_03_08 -
+ggggggo.
+ggoo.gg.
+gooooooo
+gooooo..
+ooooo..o
+ooooo...
+ooooo.o.
+oooooo..
+
+@sky_03_09 -
+..oooo..
+.oooooo.
+.ooo....
+oo......
+o.......
+........
+........
+........
+
+@sky_03_10 -
+........
+........
+........
+........
+......oo
+.....oo.
+..oo....
+ooo.....
+
+@bg_03_12 -
+..oooo..
+..ooooo.
+..oooooo
+..oooooo
+...ooooo
+....oooo
+........
+........
+
+@bg_03_13 -
+........
+........
+oooooooo
+oooooooo
+oooooooo
+oooooooo
+ooo..oo.
+.o....o.
+
+@bg_03_14 -
+........
+........
+oooo....
+ooooo...
+oooooo..
+oooooo..
+.ooooo..
+..oooo..
+
+@sky_04_04 -
+..oooo..
+.oooooo.
+....ooo.
+......oo
+.......o
+........
+........
+........
+
+@sky_04_05 -
+.ogggggg
+.ggooogg
+ooooooog
+..ooooog
+o..ooooo
+...ooooo
+...ooooo
+..oooooo
+
+@sky_04_06 -
+gggggggg
+gggggggg
+gggggggg
+gggggggg
+oggggggg
+oogggggg
+o.gggggg
+oogggggg
+
+@sky_04_07 -
+gggggggo
+gg.oooog
+gooooooo
+gooooooo
+gooooooo
+goooooo.
+ggoooo..
+gooooo..
+
+@sky_04_08 -
+ooooo...
+gooo....
+gooo....
+ooooo...
+.....o..
+........
+........
+........
+
+@sky_04_09 -
+......oo
+.....oo.
+........
+........
+....oooo
+...ooo..
+..ooo...
+oooo....
+
+@bg_04_14 -
+..oooo..
+..oooo..
+..oooooo
+..ooooo.
+oooooo..
+.ooooo..
+..oooo..
+..ooo...
+
+@sky_05_03 -
+..oooo..
+...oooo.
+....ooo.
+......o.
+.......o
+........
+........
+........
+
+@sky_05_04 -
+oo......
+.oo.....
+........
+........
+oooo....
+..ooo...
+...ooo..
+....oooo
+
+@sky_05_06 -
+...ooooo
+....oooo
+....oooo
+...ooooo
+..o.....
+........
+........
+........
+
+@sky_05_07 -
+oooooo..
+oooooo..
+oo..o...
+o.......
+o.....oo
+.....oo.
+..oo....
+ooo.....
+
+@surf_c q
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+gggg###g #ggggg## ###ggggg gg###ggg
+
+@bg_05_13 -
+........
+........
+....oooo
+...ooooo
+..oooooo
+..oooooo
+..ooooo.
+..oooo..
+
+@bg_05_14 -
+..oooo..
+.ooooo..
+oooooo..
+oooooo..
+ooooo...
+oooo....
+........
+........
+
+@t_06_09 -
+og##gogo
+o#gggo#g
+ogggoog#
+oooooo,o
+ooog##oo
+o,oooogo
+..oooogo
+...oooo.
+
+@t_06_11 q
+ooog##oo ogog##oo ogog##oo ooog##oo
+g#oggg#o g#oggg#o g#oggg#o g#oggg#o
+#googggo #googggo #goggggo #googggo
+oooooooo gooooogo oooooooo oooggooo
+oo###goo oo##gooo go##gogo oo##gooo
+ogoooo,o ogooog,o ogoooooo ggoooooo
+ogooooo, ogoooo,, og,oog., ogoooo,o
+ooooo,,o ooooo,oo .oooo,,o oooooo..
+
+@f_06_12 q
+........ o....... ........ ........
+........ ,....... ........ ........
+....o,o. ,...o,o. ....o,o. ....o,o.
+...o,o,o ,..o,o,o ...o,o,o ...o,o,o
+..o,o,o, ,.o,o,o, ..o,o,o, ..o,o,o,
+..,o,o,o ,.,o,o,o ..,o,o,o ..,o,o,o
+..o,ooo, ooo,o,oo ooo,o,o, ..ooo,o,
+gggg###g ##gggg## ###ggggg gg###ggg
+
+@bg_06_13 -
+..oooo..
+..oooo..
+..oooooo
+..ooooo.
+oooooo..
+.ooooo..
+.ooooo..
+.ooooo..
+
+@t_07_08 -
+oo##gooo
+o#gggo#g
+ogggoog#
+oooooo,o
+ooog##oo
+o,oooogo
+..oooogo
+...oooo.
+
+@t_07_13 -
+gggggogo
+ogggooo.
+,ooooo..
+ooooo...
+ooooo...
+ooooo...
+ooooo...
+oooo....
+
+@t_08_02 -
+g######g
+#gggggg#
+ggoooogg
+goooooog
+goooooog
+goooooog
+ggoooogg
+,gggggg,
+
+@bg_08_08 -
+........
+..ooo.o.
+.oooo.oo
+.o.....o
+...ooo..
+...oooo.
+....ooo.
+........
+
+@bg_08_13 -
+oo......
+o.......
+........
+........
+........
+o.......
+........
+........
+
+@t_09_01 -
+ogggggg,
+oo,,,,o,
+ogggggg,
+oo,,,,,,
+ogggggg,
+oo,,,,,,
+ogggggg,
+,,,,,,,,
+
+@t_09_02 -
+gggggogo
+o,,,oo,,
+ggogggo,
+ggogggo,
+ggogggo,
+oooo,,,,
+ggggg,go
+gggggogo
+
+@t_10_00 -
+gggggogo
+o,,,oooo
+ggogggoo
+ggogggoo
+ggogggo,
+oooo,,,o
+gggggogo
+gggggogo
+
+@t_10_01 -
+,gggggg,
+,o,,,,o,
+,gggggg,
+,o,,,,,,
+,gggggg,
+,o,,,,,,
+,gggggg,
+,o,,,,,,
+
+@t_10_12 q
+ooog##oo ogog##go ooog##oo ooog##oo
+g#oggg#o g#oggg#o g#oggg#o g#oggg#o
+#googggo #googggo #goggggo #googggo
+oooooooo gooooogo oooooooo oooggooo
+oo###goo oo##gooo go##gogo oo##gooo
+ogoooo,o ogooog,o ,goooo,o ggoooooo
+ogooooo, ogoooo,. og,oog.. ogoooo,o
+ooooo,,o .oooo,o. .oooo... oooooo..
+
+@t_11_00 -
+gggggog,
+o,,,oo,,
+ggogggo,
+ggogggo,
+ggogggo,
+oooo,,,,
+ggggg,go
+gggggogo
+
+@t_11_01 -
+,gggggg,
+,o,,,,o,
+,gggggg,
+,o,,,o,,
+,gggggg,
+,o,,,,,,
+,gggggg,
+,o,,,,,,
+
+@t_11_02 -
+ogoggggg
+,,,o,,,,
+,ogggogg
+,oggg,gg
+,ogggogg
+,,,,,ooo
+,g,ggggg
+og,ggggg
+
+@bg_11_12 -
+........
+..ooo.o.
+ooooo.oo
+.o.....o
+o..ooo..
+...oooo.
+ooo.ooo.
+........
+
+@bg_11_14 -
+..oooo..
+..oooo..
+..oooooo
+..ooooo.
+ooooooo.
+.oooooo.
+.ooooooo
+.ooooooo
+
+@t_11_15 -
+.......o
+......gg
+......gg
+......,,
+......,,
+....gggo
+...ggg,o
+....o,oo
+
+@t_12_07 -
+o,ogg...
+,oggoogo
+oggoo,gg
+ooo,,,,o
+oooogg,o
+..oooog.
+...oooo.
+........
+
+@t_12_14 q
+ooog##oo ooog##oo ooog##oo ooog##oo
+g#oggg#o g#oggg#o g#oggg#o g#oggg#o
+#googggo #googggo #goggggo #googggo
+oooooooo gooooogo oooooooo oooggooo
+oo###goo oo##gooo go##gogo oo##gooo
+ogoooo,o ogooog,o ,goooo,o ggoooooo
+ogoooooo ogoooo,. og,oog.. ogoooo,o
+ooooo,,o .oooo,o. .oooo... .ooooo..
+
+@t_13_01 -
+,gggggg,
+,o,,,,o,
+,gggggg,
+,,,,,,,,
+,gggggg,
+,o,,,,,,
+,gggggg,
+,o,,,,,,
+
+@t_13_04 -
+..ogg...
+.oggoogo
+oggoo,gg
+ooo,,,,o
+o,oogg,o
+..oooogo
+...oooo.
+........
+
+@t_13_05 q
+ooog##oo ogog##oo ooog##oo ooog##oo
+g#oggg#o g#oggg#o g#oggg#o g#oggg#o
+#googggo #googggo #goggggo #googggo
+oooooooo gooooogo oooooooo oooggooo
+oo###goo oo##gooo go##gogo oo##gooo
+ogoooo,o ogooog,o ,goooo,o ggoooooo
+ogooooo, ogoooo,, og,oog.. ogoooo,o
+ooooo,,o ooooo,oo .oooo... oooooo..
+
+@f_13_11 -
+oooooooo
+oooooooo
+..,,,,,.
+..ooooo.
+...,,...
+...oo...
+........
+........
+
+@f_13_12 -
+oooooooo
+oooooooo
+...,,,,.
+...oooo.
+...,,...
+...oo...
+........
+........
+

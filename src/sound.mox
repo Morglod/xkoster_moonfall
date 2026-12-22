@@ -1,0 +1,123 @@
+import "std.mox";
+import "std/random.mox";
+const rl := import "vendor/raylib.mox";
+
+const SAMPLE_RATE : i32 = 22050;
+const AMBIENT_FRAMES : i32 = 1024;
+
+const SFX_JUMP : i32 = 0;
+const SFX_LAND : i32 = 1;
+const SFX_STEP : i32 = 2;
+const SFX_SWING : i32 = 3;
+const SFX_HIT : i32 = 4;
+const SFX_HURT : i32 = 5;
+const SFX_GEM : i32 = 6;
+const SFX_SPLASH : i32 = 7;
+const SFX_SHOT : i32 = 8;
+const SFX_WIN : i32 = 9;
+const SFX_POWER : i32 = 10;
+const SFX_COUNT : i32 = 11;
+
+struct Tone {
+    notes: [4]f32;
+    note_count: i32;
+    note_time: f32;
+    slide: f32;  // how much the pitch moves during one note, 1 = one octave up
+    noise: f32;  // 0 = square wave, 1 = noise
+    grit: f32;   // how often the noise changes, in Hz
+    gain: f32;
+}
+
+struct Audio {
+    ready: bool;
+    sfx: [SFX_COUNT]rl.Sound;
+    ambient: rl.AudioStream;
+    ambient_buffer: *i16;
+    low: f32;
+    lower: f32;
+    hum_phase: f32;
+    water: f32;
+}
+
+fn render_wave(tone: Tone): rl.Wave {
+    total := tone.note_time * tone.note_count.cast(f32);
+    frames := (total * SAMPLE_RATE.cast(f32)).cast(i32);
+    samples := rl.MemAlloc((frames * 2).cast(u32)).cast(*i16);
+    phase : f32 = 0;
+    noise_phase : f32 = 0;
+    noise : f32 = 0;
+    for (i : it_range(frames)) {
+        t := i.cast(f32) / SAMPLE_RATE.cast(f32);
+        note := min(floor(t / tone.note_time).cast(i32), tone.note_count - 1);
+        in_note := t / tone.note_time - note.cast(f32);
+        phase = fmod(phase + tone.notes[note] * exp2(tone.slide * in_note) / SAMPLE_RATE.cast(f32), 1.0f);
+        noise_phase += tone.grit / SAMPLE_RATE.cast(f32);
+        if (noise_phase >= 1.0f) {
+            noise_phase -= 1.0f;
+            noise = random_in_range(-1.0f, 1.0f);
+        }
+        square := select(phase < 0.5f, -1.0f, 1.0f);
+        fade := 1.0f - t / total;
+        attack := min(t * 400.0f, 1.0f);
+        value := lerp(square, noise, tone.noise) * fade * fade * attack * tone.gain;
+        type_offset(samples, i.cast(i64)).* = (value * 32000.0f).cast(i16);
+    }
+    return .{ frameCount = frames.cast(u32), sampleRate = SAMPLE_RATE.cast(u32), sampleSize = 16, channels = 1, data = samples.cast(*u8) };
+}
+
+fn tone_of(sfx: i32): Tone {
+    if (sfx == SFX_JUMP) { return .{ notes = .{ 190, 0, 0, 0 }, note_count = 1, note_time = 0.17f, slide = 1.3f, noise = 0, grit = 1, gain = 0.16f }; }
+    if (sfx == SFX_LAND) { return .{ notes = .{ 70, 0, 0, 0 }, note_count = 1, note_time = 0.07f, slide = -1, noise = 0.7f, grit = 1600, gain = 0.2f }; }
+    if (sfx == SFX_STEP) { return .{ notes = .{ 90, 0, 0, 0 }, note_count = 1, note_time = 0.03f, slide = 0, noise = 1, grit = 2600, gain = 0.09f }; }
+    if (sfx == SFX_SWING) { return .{ notes = .{ 400, 0, 0, 0 }, note_count = 1, note_time = 0.11f, slide = 1, noise = 1, grit = 8000, gain = 0.16f }; }
+    if (sfx == SFX_HIT) { return .{ notes = .{ 260, 130, 0, 0 }, note_count = 2, note_time = 0.07f, slide = -1.2f, noise = 0.45f, grit = 4000, gain = 0.26f }; }
+    if (sfx == SFX_HURT) { return .{ notes = .{ 220, 150, 100, 0 }, note_count = 3, note_time = 0.1f, slide = -0.8f, noise = 0.2f, grit = 2000, gain = 0.26f }; }
+    if (sfx == SFX_GEM) { return .{ notes = .{ 660, 880, 1320, 0 }, note_count = 3, note_time = 0.07f, slide = 0, noise = 0, grit = 1, gain = 0.15f }; }
+    if (sfx == SFX_SPLASH) { return .{ notes = .{ 100, 0, 0, 0 }, note_count = 1, note_time = 0.28f, slide = 0, noise = 1, grit = 5200, gain = 0.15f }; }
+    if (sfx == SFX_SHOT) { return .{ notes = .{ 520, 0, 0, 0 }, note_count = 1, note_time = 0.18f, slide = -1.8f, noise = 0.1f, grit = 3000, gain = 0.14f }; }
+    if (sfx == SFX_WIN) { return .{ notes = .{ 440, 554, 660, 880 }, note_count = 4, note_time = 0.2f, slide = 0, noise = 0, grit = 1, gain = 0.18f }; }
+    if (sfx == SFX_POWER) { return .{ notes = .{ 50, 0, 0, 0 }, note_count = 1, note_time = 0.5f, slide = 4, noise = 0.35f, grit = 9000, gain = 0.12f }; }
+    return 0;
+}
+
+fn load_tone(tone: Tone): rl.Sound {
+    wave := render_wave(tone);
+    sound := rl.LoadSoundFromWave(wave);
+    rl.UnloadWave(wave);
+    return sound;
+}
+
+fn audio_init(audio: *Audio) {
+    rl.InitAudioDevice();
+    audio.ready = rl.IsAudioDeviceReady();
+    if (!audio.ready) { return; }
+
+    for (sfx : it_range(SFX_COUNT)) { audio.sfx[sfx] = load_tone(tone_of(sfx)); }
+
+    rl.SetAudioStreamBufferSizeDefault(AMBIENT_FRAMES);
+    audio.ambient = rl.LoadAudioStream(SAMPLE_RATE.cast(u32), 16, 1);
+    audio.ambient_buffer = rl.MemAlloc((AMBIENT_FRAMES * 2).cast(u32)).cast(*i16);
+    rl.PlayAudioStream(audio.ambient);
+}
+
+fn audio_play(audio: *Audio, sfx: i32) {
+    if (!audio.ready) { return; }
+    rl.SetSoundPitch(audio.sfx[sfx], random_in_range(0.96f, 1.04f));
+    rl.PlaySound(audio.sfx[sfx]);
+}
+
+// waterfall noise gets louder near water, plus a quiet hum of the TV
+fn audio_update_ambient(audio: *Audio, water_target: f32) {
+    if (!audio.ready || !rl.IsAudioStreamProcessed(audio.ambient)) { return; }
+    for (i : it_range(AMBIENT_FRAMES)) {
+        audio.water += (water_target - audio.water) * 0.0002f;
+        white := random_in_range(-1.0f, 1.0f);
+        audio.low += (white - audio.low) * 0.22f;
+        audio.lower += (audio.low - audio.lower) * 0.05f;
+        audio.hum_phase = fmod(audio.hum_phase + 50.0f / SAMPLE_RATE.cast(f32), 1.0f);
+        hum := sin(audio.hum_phase * 6.2831853f) * 0.010f + sin(audio.hum_phase * 12.5663706f) * 0.006f;
+        value := (audio.low * 0.10f + audio.lower * 0.35f) * audio.water + hum;
+        type_offset(audio.ambient_buffer, i.cast(i64)).* = (clamp(value, -1.0f, 1.0f) * 32000.0f).cast(i16);
+    }
+    rl.UpdateAudioStream(audio.ambient, audio.ambient_buffer.cast(*u8), AMBIENT_FRAMES);
+}

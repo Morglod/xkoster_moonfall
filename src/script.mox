@@ -1,0 +1,23 @@
+import "std.mox";
+import "./world.mox";
+
+// One letter is held for INPUT_CHUNK steps: r l u d move, j jumps right, k jumps left, i jumps up, x hits, . waits
+const INPUT_CHUNK : i32 = 6;
+
+fn letter_input(letter: u8, step_in_chunk: i32, old: Input): Input {
+    input : Input = 0;
+    input.right = letter == char("r") || letter == char("j");
+    input.left = letter == char("l") || letter == char("k");
+    input.up = letter == char("u");
+    input.down = letter == char("d");
+    input.jump = letter == char("j") || letter == char("k") || letter == char("i");
+    input.jump_pressed = input.jump && !old.jump;
+    input.attack_pressed = letter == char("x") && step_in_chunk == 0;
+    return input;
+}
+
+fn scripted_input(script: []u8, step: i32, old: Input): Input {
+    at := (step / INPUT_CHUNK).cast(i64);
+    if (at >= script.len) { return 0; }
+    return letter_input(script[at], step % INPUT_CHUNK, old);
+}

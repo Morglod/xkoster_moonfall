@@ -1,0 +1,730 @@
+import "std.mox";
+import "std/random.mox";
+import "./level.mox";
+import "./sound.mox";
+const rl := import "vendor/raylib.mox";
+
+const DIM : rl.Color = .{ 39, 38, 30, 255 };
+const GREEN : rl.Color = .{ 130, 138, 74, 255 };
+const WHITE : rl.Color = .{ 232, 237, 229, 255 };
+const DARK : rl.Color = .{ 12, 13, 19, 255 };
+
+const ENTITY_SKELETON : i32 = 1;
+const ENTITY_BAT : i32 = 2;
+const ENTITY_EYE : i32 = 3;
+const ENTITY_GEM : i32 = 4;
+const ENTITY_GATE : i32 = 5;
+const ENTITY_PLAYER : i32 = 6;
+const ENTITY_SHOT : i32 = 7;
+const ENTITY_POOF : i32 = 8;
+
+const FRAME_IDLE : i32 = 0;
+const FRAME_WALK_A : i32 = 1;
+const FRAME_WALK_B : i32 = 2;
+const FRAME_JUMP : i32 = 3;
+const FRAME_FALL : i32 = 4;
+const FRAME_SWING : i32 = 5;
+const FRAME_SLASH : i32 = 6;
+const FRAME_CLIMB_A : i32 = 7;
+const FRAME_HURT : i32 = 9;
+const FRAME_SKELETON : i32 = 10;
+const FRAME_BAT : i32 = 12;
+const FRAME_EYE : i32 = 14;
+const FRAME_GEM : i32 = 16;
+const FRAME_SHOT : i32 = 20;
+const FRAME_SLASH_ARC : i32 = 21;
+const FRAME_POOF : i32 = 22;
+const FRAME_HEART : i32 = 25;
+const FRAME_HEART_EMPTY : i32 = 26;
+const FRAME_GEM_ICON : i32 = 27;
+
+const GRAVITY : f32 = 500;
+const JUMP_SPEED : f32 = 166;
+const RUN_SPEED : f32 = 58;
+const RUN_ACCEL : f32 = 480;
+const CLIMB_SPEED : f32 = 34;
+const FALL_LIMIT : f32 = 190;
+const COYOTE_TIME : f32 = 0.09f;
+const JUMP_BUFFER : f32 = 0.12f;
+const STEP_UP : i32 = 4;
+const ATTACK_TIME : f32 = 0.24f;
+const ATTACK_WINDUP : f32 = 0.06f;
+const SAFE_TIME : f32 = 1.3f;
+const MAX_HEALTH : i32 = 3;
+const HUD_TIME : f32 = 2.5f;
+const SKY_PARALLAX : f32 = 0.08f;
+
+const BAT_STEP : f32 = 0.2f;
+const BAT_PHASE : f32 = 0.067f;
+const GEM_LOOP : f32 = 1.056f;
+const GEM_SHINE_AT : f32 = 0.33f;
+const GEM_SHINE_STEP : f32 = 0.067f;
+
+const MAX_ACTORS : i32 = 80;
+const MAX_DOTS : i32 = 96;
+
+struct Input {
+    left: bool;
+    right: bool;
+    up: bool;
+    down: bool;
+    jump: bool;
+    jump_pressed: bool;
+    attack_pressed: bool;
+}
+
+struct Actor {
+    kind: i32;
+    x: f32;
+    y: f32;
+    vx: f32;
+    vy: f32;
+    home_x: f32;
+    home_y: f32;
+    timer: f32;
+    hurt: f32;
+    dir: i32;
+    health: i32;
+}
+
+struct Dot {
+    x: f32;
+    y: f32;
+    vx: f32;
+    vy: f32;
+    life: f32;
+    color: rl.Color;
+}
+
+struct Player {
+    x: f32;
+    y: f32;
+    vx: f32;
+    vy: f32;
+    dir: i32;
+    health: i32;
+    gems: i32;
+    on_ground: bool;
+    climbing: bool;
+    in_water: bool;
+    coyote: f32;
+    jump_buffer: f32;
+    drop: f32;
+    attack: f32;
+    safe: f32;
+    walk: f32;
+    dead: f32;
+    checkpoint_x: f32;
+    checkpoint_y: f32;
+}
+
+struct World {
+    level: *Level;
+    audio: *Audio;
+    sprites: rl.Texture;
+    player: Player;
+    actors: [MAX_ACTORS]Actor;
+    dots: [MAX_DOTS]Dot;
+    next_dot: i32;
+    time: f32;
+    camera: i32;
+    hud: f32;
+    shake: f32;
+    drip: f32;
+    gem_total: i32;
+    won: f32;
+}
+
+fn world_reset(world: *World) {
+    world.time = 0;
+    world.camera = 0;
+    world.hud = 0;
+    world.shake = 0;
+    world.drip = 0.5f;
+    world.won = 0;
+    world.gem_total = 0;
+    world.player = 0;
+    for (i : it_range(MAX_ACTORS)) { world.actors[i] = 0; }
+    for (i : it_range(MAX_DOTS)) { world.dots[i] = 0; }
+
+    for (i : it_range(world.level.entity_count)) {
+        entity := level_entity(world.level, i);
+        x := entity.x.cast(f32);
+        y := entity.y.cast(f32);
+        if (entity.kind == ENTITY_PLAYER) {
+            player := world.player.^;
+            player.x = x;
+            player.y = y;
+            player.dir = 1;
+            player.health = MAX_HEALTH;
+            player.on_ground = true;
+            player.checkpoint_x = x;
+            player.checkpoint_y = y;
+            continue;
+        }
+        if (entity.kind == ENTITY_GEM) { world.gem_total += 1; }
+        actor := spawn(world, entity.kind, x, y);
+        if (actor == nullptr(Actor)) { continue; }
+        actor.dir = -1;
+        actor.health = select(entity.kind == ENTITY_EYE, select(entity.kind == ENTITY_SKELETON, 1, 2), 3);
+    }
+}
+
+fn remove_enemies(world: *World) {
+    for (i : it_range(MAX_ACTORS)) {
+        kind := world.actors[i].kind;
+        if (kind == ENTITY_SKELETON || kind == ENTITY_BAT || kind == ENTITY_EYE) { world.actors[i].kind = 0; }
+    }
+}
+
+fn spawn(world: *World, kind: i32, x: f32, y: f32): *Actor {
+    for (i : it_range(MAX_ACTORS)) {
+        actor := world.actors[i].^;
+        if (actor.kind != 0) { continue; }
+        actor.* = 0;
+        actor.kind = kind;
+        actor.x = x;
+        actor.y = y;
+        actor.home_x = x;
+        actor.home_y = y;
+        actor.dir = 1;
+        actor.health = 1;
+        return actor;
+    }
+    return nullptr(Actor);
+}
+
+fn add_dot(world: *World, x: f32, y: f32, vx: f32, vy: f32, life: f32, color: rl.Color) {
+    world.dots[world.next_dot] = .{ x = x, y = y, vx = vx, vy = vy, life = life, color = color };
+    world.next_dot = (world.next_dot + 1) % MAX_DOTS;
+}
+
+fn burst(world: *World, x: f32, y: f32, count: i32, speed: f32, color: rl.Color) {
+    for (i : it_range(count)) {
+        add_dot(world, x, y, random_in_range(-speed, speed), random_in_range(-speed * 1.6f, speed * 0.2f), random_in_range(0.2f, 0.5f), color);
+    }
+}
+
+fn play(world: *World, sfx: i32) {
+    audio_play(world.audio, sfx);
+}
+
+fn overlaps(ax: f32, ay: f32, aw: f32, ah: f32, bx: f32, by: f32, bw: f32, bh: f32): bool {
+    return ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
+}
+
+// the body is 6x8, one pixel narrower than the 8x8 sprite on both sides
+fn blocked(level: *Level, x: f32, y: f32): bool {
+    cx0 := cell_of(x + 1.0f);
+    cx1 := cell_of(x + 6.99f);
+    cy0 := cell_of(y);
+    cy1 := cell_of(y + 7.99f);
+    for (cy : it_range(cy0, cy1 + 1)) {
+        for (cx : it_range(cx0, cx1 + 1)) {
+            solid := level_solid(level, cx, cy);
+            if (solid == SOLID_FULL) { return true; }
+            if (solid == SOLID_SHALLOW && y + 7.99f > (cy * CELL + SHALLOW_FLOOR).cast(f32)) { return true; }
+        }
+    }
+    return false;
+}
+
+fn lands_on_platform(level: *Level, x: f32, y: f32, next_y: f32): bool {
+    row := cell_of(next_y + 7.99f);
+    top := (row * CELL).cast(f32);
+    if (y + 8.0f > top + 0.01f || next_y + 8.0f <= top) { return false; }
+    for (cx : it_range(cell_of(x + 1.0f), cell_of(x + 6.99f) + 1)) {
+        solid := level_solid(level, cx, row);
+        if (solid == SOLID_ONE_WAY || solid == SOLID_LADDER_TOP) { return true; }
+    }
+    return false;
+}
+
+fn is_ladder(solid: i32): bool {
+    return solid == SOLID_LADDER || solid == SOLID_LADDER_TOP;
+}
+
+fn has_floor(level: *Level, x: f32, y: f32): bool {
+    solid := level_solid_at(level, x, y + 8.5f);
+    return solid == SOLID_FULL || solid == SOLID_ONE_WAY || solid == SOLID_LADDER_TOP;
+}
+
+fn move_x(level: *Level, x: *f32, y: *f32, amount: f32, can_step_up: bool): bool {
+    left := amount;
+    while (left != 0) {
+        step := clamp(left, -1.0f, 1.0f);
+        left -= step;
+        if (!blocked(level, x.* + step, y.*)) {
+            x.* += step;
+            continue;
+        }
+        climbed := false;
+        if (can_step_up) {
+            for (up : it_range(1i32, STEP_UP + 1)) {
+                if (!blocked(level, x.* + step, y.* - up.cast(f32))) {
+                    y.* -= up.cast(f32);
+                    x.* += step;
+                    climbed = true;
+                    break;
+                }
+            }
+        }
+        if (!climbed) { return true; }
+    }
+    return false;
+}
+
+// returns true when something stopped the move
+fn move_y(level: *Level, x: f32, y: *f32, amount: f32, use_platforms: bool): bool {
+    left := amount;
+    while (left != 0) {
+        step := clamp(left, -1.0f, 1.0f);
+        left -= step;
+        next := y.* + step;
+        if (blocked(level, x, next) || (use_platforms && step > 0 && lands_on_platform(level, x, y.*, next))) {
+            if (step > 0) { y.* = ceil(y.* - 0.001f); }
+            return true;
+        }
+        y.* = next;
+    }
+    return false;
+}
+
+fn hurt_player(world: *World, from_x: f32) {
+    player := world.player.^;
+    if (player.safe > 0 || player.dead > 0 || world.won > 0) { return; }
+    player.health -= 1;
+    player.safe = SAFE_TIME;
+    player.climbing = false;
+    player.vx = select(player.x < from_x, 90.0f, -90.0f);
+    player.vy = -110;
+    world.hud = HUD_TIME;
+    world.shake = 0.3f;
+    play(world, SFX_HURT);
+    if (player.health <= 0) { player.dead = 1.0f; }
+}
+
+fn respawn(world: *World) {
+    player := world.player.^;
+    player.x = player.checkpoint_x;
+    player.y = player.checkpoint_y;
+    player.vx = 0;
+    player.vy = 0;
+    player.climbing = false;
+    player.attack = 0;
+    player.safe = SAFE_TIME;
+    world.hud = HUD_TIME;
+}
+
+fn update_climb(world: *World, input: Input, dt: f32) {
+    player := world.player.^;
+    level := world.level;
+    player.vx = 0;
+    player.vy = 0;
+    direction : f32 = 0;
+    if (input.up) { direction -= 1; }
+    if (input.down) { direction += 1; }
+    old_y := player.y;
+    stopped := move_y(level, player.x, player.y.^, direction * CLIMB_SPEED * dt, false);
+    player.walk += abs(player.y - old_y);
+
+    middle := player.x + 4.0f;
+    if (!is_ladder(level_solid_at(level, middle, player.y + 7.5f))) {
+        player.climbing = false;
+        if (direction < 0) {
+            player.y = (cell_of(player.y + 8.5f) * CELL - CELL).cast(f32);
+            player.on_ground = true;
+        }
+    }
+    if (stopped && direction > 0) { player.climbing = false; }
+    if (player.jump_buffer > 0) {
+        player.climbing = false;
+        player.jump_buffer = 0;
+        player.vy = -JUMP_SPEED * 0.75f;
+        play(world, SFX_JUMP);
+    }
+}
+
+fn try_grab_ladder(world: *World, input: Input): bool {
+    player := world.player.^;
+    middle := player.x + 4.0f;
+    on_ladder := is_ladder(level_solid_at(world.level, middle, player.y + 5.0f));
+    above_ladder := player.on_ground && level_solid_at(world.level, middle, player.y + 8.5f) == SOLID_LADDER_TOP;
+    if ((input.up && on_ladder) || (input.down && above_ladder)) {
+        player.climbing = true;
+        player.on_ground = false;
+        player.x = (cell_of(middle) * CELL).cast(f32);
+        if (above_ladder && input.down) { player.y += 1.0f; }
+        return true;
+    }
+    return false;
+}
+
+fn update_walk(world: *World, input: Input, dt: f32) {
+    player := world.player.^;
+    level := world.level;
+
+    goal : f32 = 0;
+    if (input.left) { goal -= 1; }
+    if (input.right) { goal += 1; }
+    if (goal != 0 && player.attack <= 0) { player.dir = select(goal > 0, -1i32, 1i32); }
+    speed := select(player.in_water, RUN_SPEED, RUN_SPEED * 0.65f);
+    change := goal * speed - player.vx;
+    player.vx += clamp(change, -RUN_ACCEL * dt, RUN_ACCEL * dt);
+
+    if (player.jump_buffer > 0 && player.coyote > 0) {
+        if (input.down && level_solid_at(level, player.x + 4.0f, player.y + 8.5f) == SOLID_ONE_WAY) {
+            player.drop = 0.18f;
+        } else {
+            player.vy = -JUMP_SPEED;
+            play(world, SFX_JUMP);
+            burst(world, player.x + 4.0f, player.y + 8.0f, 3, 22, DIM);
+        }
+        player.on_ground = false;
+        player.jump_buffer = 0;
+        player.coyote = 0;
+    }
+    if (!input.jump && player.vy < -60.0f && player.safe < SAFE_TIME - 0.3f) { player.vy = -60; }
+    player.vy = min(player.vy + GRAVITY * dt, FALL_LIMIT);
+
+    old_x := player.x;
+    if (move_x(level, player.x.^, player.y.^, player.vx * dt, player.on_ground)) { player.vx = 0; }
+
+    was_on_ground := player.on_ground;
+    fall_speed := player.vy;
+    stopped := move_y(level, player.x, player.y.^, player.vy * dt, player.drop <= 0);
+    player.on_ground = stopped && player.vy >= 0;
+    if (stopped) { player.vy = 0; }
+    if (player.on_ground && !was_on_ground && fall_speed > 70.0f) {
+        play(world, SFX_LAND);
+        burst(world, player.x + 4.0f, player.y + 8.0f, 4, 26, DIM);
+    }
+
+    was_in_water := player.in_water;
+    player.in_water = level_solid_at(level, player.x + 4.0f, player.y + 7.5f) == SOLID_SHALLOW;
+    if (player.in_water && !was_in_water) {
+        play(world, SFX_SPLASH);
+        burst(world, player.x + 4.0f, player.y + 3.0f, 10, 48, WHITE);
+    }
+
+    if (player.on_ground) {
+        before := cell_of(player.walk);
+        player.walk += abs(player.x - old_x);
+        if (cell_of(player.walk) != before) {
+            play(world, SFX_STEP);
+            if (player.in_water) { burst(world, player.x + 4.0f, player.y + 3.0f, 3, 26, GREEN); }
+        }
+        if (goal == 0) { player.walk = 0; }
+    }
+}
+
+fn update_attack(world: *World, input: Input, dt: f32) {
+    player := world.player.^;
+    if (input.attack_pressed && player.attack <= 0 && !player.climbing) {
+        player.attack = ATTACK_TIME;
+        play(world, SFX_SWING);
+    }
+    if (player.attack <= 0) { return; }
+    player.attack -= dt;
+    if (player.attack > ATTACK_TIME - ATTACK_WINDUP) { return; }
+
+    reach_x := select(player.dir > 0, player.x - 9.0f, player.x + 5.0f);
+    for (i : it_range(MAX_ACTORS)) {
+        actor := world.actors[i].^;
+        is_enemy := actor.kind == ENTITY_SKELETON || actor.kind == ENTITY_BAT || actor.kind == ENTITY_EYE || actor.kind == ENTITY_SHOT;
+        if (!is_enemy || actor.hurt > 0) { continue; }
+        if (!overlaps(reach_x, player.y - 2.0f, 12, 11, actor.x, actor.y, 8, 8)) { continue; }
+        actor.health -= 1;
+        actor.hurt = 0.3f;
+        actor.vx = player.dir.cast(f32) * 50.0f;
+        play(world, SFX_HIT);
+        burst(world, actor.x + 4.0f, actor.y + 4.0f, 6, 55, WHITE);
+        if (actor.health <= 0) {
+            actor.kind = ENTITY_POOF;
+            actor.timer = 0;
+        }
+    }
+}
+
+fn update_player(world: *World, input: Input, dt: f32) {
+    player := world.player.^;
+    if (player.dead > 0) {
+        player.dead -= dt;
+        player.vy = min(player.vy + GRAVITY * dt, FALL_LIMIT);
+        player.y += player.vy * dt;
+        if (player.dead <= 0) {
+            player.health = MAX_HEALTH;
+            player.dead = 0;
+            respawn(world);
+        }
+        return;
+    }
+
+    player.safe = max(player.safe - dt, 0.0f);
+    player.drop = max(player.drop - dt, 0.0f);
+    player.coyote = select(player.on_ground, player.coyote - dt, COYOTE_TIME);
+    player.jump_buffer = select(input.jump_pressed, player.jump_buffer - dt, JUMP_BUFFER);
+
+    if (player.climbing || try_grab_ladder(world, input)) {
+        update_climb(world, input, dt);
+    } else {
+        update_walk(world, input, dt);
+    }
+    update_attack(world, input, dt);
+
+    if (level_solid_at(world.level, player.x + 4.0f, player.y + 6.0f) == SOLID_SPIKES) { hurt_player(world, player.x + player.vx); }
+
+    safe_floor := level_solid_at(world.level, player.x + 1.5f, player.y + 8.5f) == SOLID_FULL && level_solid_at(world.level, player.x + 6.5f, player.y + 8.5f) == SOLID_FULL;
+    if (player.on_ground && safe_floor && player.safe <= 0) {
+        player.checkpoint_x = player.x;
+        player.checkpoint_y = player.y;
+    }
+
+    if (player.y > (world.level.h * CELL + 12).cast(f32)) {
+        player.health -= 1;
+        world.shake = 0.35f;
+        play(world, SFX_HURT);
+        if (player.health <= 0) { player.health = MAX_HEALTH; }
+        respawn(world);
+    }
+}
+
+fn update_skeleton(world: *World, actor: *Actor, dt: f32) {
+    player := world.player.^;
+    actor.vy = min(actor.vy + GRAVITY * dt, FALL_LIMIT);
+    if (move_y(world.level, actor.x, actor.y.^, actor.vy * dt, true)) { actor.vy = 0; }
+    if (actor.hurt > 0) {
+        if (has_floor(world.level, actor.x + 4.0f + actor.vx * 0.05f, actor.y)) { move_x(world.level, actor.x.^, actor.y.^, actor.vx * dt, false); }
+        return;
+    }
+    dx := player.x - actor.x;
+    if (abs(dx) > 52.0f || abs(dx) < 2.0f || abs(player.y - actor.y) > 14.0f) { return; }
+    actor.dir = select(dx > 0, -1i32, 1i32);
+    step := actor.dir.cast(f32) * 20.0f * dt;
+    if (has_floor(world.level, actor.x + 4.0f + actor.dir.cast(f32) * 4.0f, actor.y)) { move_x(world.level, actor.x.^, actor.y.^, step, false); }
+}
+
+fn update_bat(world: *World, actor: *Actor, dt: f32) {
+    player := world.player.^;
+    dx := player.x - actor.x;
+    dy := player.y - actor.y;
+    goal_x := actor.home_x;
+    goal_y := actor.home_y;
+    speed : f32 = 24;
+    hunting := player.dead <= 0 && player.safe <= 0 && abs(player.x - actor.home_x) < 40.0f && abs(player.y - actor.home_y) < 62.0f;
+    if (hunting) {
+        actor.timer += dt;
+        goal_x = player.x + sin(actor.timer * 4.0f) * 12.0f;
+        goal_y = player.y + cos(actor.timer * 5.3f) * 10.0f - 2.0f;
+        speed = 34;
+        actor.dir = select(dx > 0, -1i32, 1i32);
+    }
+    to_x := goal_x - actor.x;
+    to_y := goal_y - actor.y;
+    far := sqrt(to_x * to_x + to_y * to_y);
+    if (far < 0.5f) {
+        actor.x = goal_x;
+        actor.y = goal_y;
+        return;
+    }
+    actor.x += to_x / far * min(speed * dt, far);
+    actor.y += to_y / far * min(speed * dt, far);
+}
+
+fn update_eye(world: *World, actor: *Actor, dt: f32) {
+    player := world.player.^;
+    dx := player.x - actor.x;
+    dy := player.y - actor.y;
+    if (abs(dx) > 70.0f || abs(dy) > 36.0f || player.dead > 0) {
+        actor.timer = 0;
+        return;
+    }
+    actor.timer += dt;
+    if (actor.timer < 1.7f) { return; }
+    actor.timer = 0;
+    far := max(sqrt(dx * dx + dy * dy), 1.0f);
+    shot := spawn(world, ENTITY_SHOT, actor.x, actor.y);
+    if (shot == nullptr(Actor)) { return; }
+    shot.vx = dx / far * 46.0f;
+    shot.vy = dy / far * 46.0f;
+    play(world, SFX_SHOT);
+}
+
+fn update_actors(world: *World, dt: f32) {
+    player := world.player.^;
+    for (i : it_range(MAX_ACTORS)) {
+        actor := world.actors[i].^;
+        if (actor.kind == 0) { continue; }
+        actor.hurt = max(actor.hurt - dt, 0.0f);
+
+        if (actor.kind == ENTITY_SKELETON) { update_skeleton(world, actor, dt); }
+        if (actor.kind == ENTITY_BAT) { update_bat(world, actor, dt); }
+        if (actor.kind == ENTITY_EYE) { update_eye(world, actor, dt); }
+        if (actor.kind == ENTITY_POOF) {
+            actor.timer += dt;
+            if (actor.timer > 0.24f) { actor.kind = 0; }
+            continue;
+        }
+        if (actor.kind == ENTITY_SHOT) {
+            actor.timer += dt;
+            actor.x += actor.vx * dt;
+            actor.y += actor.vy * dt;
+            if (actor.timer > 2.5f || level_solid_at(world.level, actor.x + 4.0f, actor.y + 4.0f) == SOLID_FULL && actor.timer > 0.3f) {
+                actor.kind = ENTITY_POOF;
+                actor.timer = 0;
+                continue;
+            }
+        }
+
+        if (player.dead > 0) { continue; }
+        if (actor.kind == ENTITY_GATE) {
+            if (world.won <= 0 && overlaps(player.x + 1.0f, player.y, 6, 8, actor.x + 5.0f, actor.y + 6.0f, 6, 18)) {
+                world.won = 0.001f;
+                world.hud = 1000;
+                play(world, SFX_WIN);
+                burst(world, actor.x + 8.0f, actor.y + 12.0f, 30, 80, WHITE);
+            }
+            continue;
+        }
+        if (!overlaps(player.x + 1.0f, player.y + 1.0f, 6, 7, actor.x + 1.0f, actor.y + 1.0f, 6, 6)) { continue; }
+        if (actor.kind == ENTITY_GEM) {
+            actor.kind = ENTITY_POOF;
+            actor.timer = 0;
+            player.gems += 1;
+            world.hud = HUD_TIME;
+            play(world, SFX_GEM);
+            burst(world, actor.x + 4.0f, actor.y + 4.0f, 10, 60, GREEN);
+        } else if (actor.hurt <= 0) {
+            hurt_player(world, actor.x);
+        }
+    }
+}
+
+fn update_dots(world: *World, dt: f32) {
+    for (i : it_range(MAX_DOTS)) {
+        dot := world.dots[i].^;
+        if (dot.life <= 0) { continue; }
+        dot.life -= dt;
+        dot.vy += GRAVITY * 0.5f * dt;
+        dot.x += dot.vx * dt;
+        dot.y += dot.vy * dt;
+    }
+    // the two slow drips under the rocks in the reference
+    world.drip += dt;
+    if (world.drip > 0.92f) {
+        world.drip = 0;
+        add_dot(world, 75, 64, 0, 4, 0.3f, DIM);
+        add_dot(world, 59, 104, 0, 4, 0.3f, DIM);
+    }
+}
+
+fn world_update(world: *World, input: Input, dt: f32) {
+    world.time += dt;
+    world.hud = max(world.hud - dt, 0.0f);
+    world.shake = max(world.shake - dt, 0.0f);
+    if (world.won > 0) {
+        world.won += dt;
+        idle : Input = 0;
+        update_player(world, idle, dt);
+    } else {
+        update_player(world, input, dt);
+    }
+    update_actors(world, dt);
+    update_dots(world, dt);
+
+    limit := (world.level.w * CELL - VIEW).cast(f32);
+    world.camera = clamp(world.player.x - 60.0f, 0.0f, limit).cast(i32);
+}
+
+// how loud the waterfalls should be, 0..1
+fn world_water_level(world: *World): f32 {
+    falls : [5]f32 = .{ 84, 52, 164, 300, 852 };
+    nearest : f32 = 1000;
+    for (i : it_range(5i32)) { nearest = min(nearest, abs(world.player.x + 4.0f - falls[i])); }
+    return clamp(1.0f - nearest / 110.0f, 0.0f, 1.0f);
+}
+
+fn draw_frame(world: *World, frame: i32, x: f32, y: f32, flip: bool) {
+    source := rl.Rectangle.{ (frame % 8 * 16).cast(f32), (frame / 8 * 16).cast(f32), select(flip, 16.0f, -16.0f), 16 };
+    at := rl.Vector2.{ round(x) - 4.0f - world.camera.cast(f32), round(y) - 8.0f };
+    rl.DrawTextureRec(world.sprites, source, at, rl.COLOR_WHITE);
+}
+
+fn draw_actor(world: *World, actor: *Actor) {
+    if (actor.hurt > 0 && floor(actor.hurt * 30.0f).cast(i32) % 2 == 0) { return; }
+    flip := actor.dir > 0;
+    slow := floor(world.time / SLOW_STEP).cast(i32) % 2;
+    if (actor.kind == ENTITY_SKELETON) { draw_frame(world, FRAME_SKELETON + slow, actor.x, actor.y, flip); }
+    if (actor.kind == ENTITY_BAT) { draw_frame(world, FRAME_BAT + floor((world.time + BAT_PHASE) / BAT_STEP).cast(i32) % 2, actor.x, actor.y, false); }
+    if (actor.kind == ENTITY_EYE) { draw_frame(world, FRAME_EYE + slow, actor.x, actor.y, false); }
+    if (actor.kind == ENTITY_SHOT) { draw_frame(world, FRAME_SHOT, actor.x, actor.y, false); }
+    if (actor.kind == ENTITY_POOF) { draw_frame(world, FRAME_POOF + min(floor(actor.timer / 0.08f).cast(i32), 2), actor.x, actor.y, false); }
+    if (actor.kind == ENTITY_GEM) {
+        shine := floor((fmod(world.time, GEM_LOOP) - GEM_SHINE_AT) / GEM_SHINE_STEP).cast(i32) + 1;
+        draw_frame(world, FRAME_GEM + select(shine >= 1 && shine <= 4, 0, min(shine, 3)), actor.x, actor.y, false);
+    }
+}
+
+fn player_frame(world: *World): i32 {
+    player := world.player.^;
+    if (player.dead > 0 || player.safe > SAFE_TIME - 0.25f) { return FRAME_HURT; }
+    if (player.climbing) { return FRAME_CLIMB_A + floor(player.walk / 4.0f).cast(i32) % 2; }
+    if (player.attack > ATTACK_TIME - ATTACK_WINDUP) { return FRAME_SWING; }
+    if (player.attack > 0) { return FRAME_SLASH; }
+    if (!player.on_ground) { return select(player.vy < 0, FRAME_FALL, FRAME_JUMP); }
+    if (abs(player.vx) < 5.0f) { return FRAME_IDLE; }
+    phase := floor(player.walk / 4.0f).cast(i32) % 4;
+    if (phase == 1) { return FRAME_WALK_A; }
+    if (phase == 3) { return FRAME_WALK_B; }
+    return FRAME_IDLE;
+}
+
+fn draw_player(world: *World) {
+    player := world.player.^;
+    if (player.dead <= 0 && player.safe > 0 && floor(player.safe * 16.0f).cast(i32) % 2 == 0) { return; }
+    draw_frame(world, player_frame(world), player.x, player.y, player.dir < 0);
+    if (player.attack > 0 && player.attack < ATTACK_TIME - ATTACK_WINDUP) {
+        draw_frame(world, FRAME_SLASH_ARC, player.x + player.dir.cast(f32) * 9.0f, player.y - 1.0f, player.dir < 0);
+    }
+}
+
+fn draw_text(text: *u8, x: i32, y: i32, color: rl.Color) {
+    rl.DrawText(text, x + 1, y + 1, 10, DARK);
+    rl.DrawText(text, x, y, 10, color);
+}
+
+fn draw_hud(world: *World) {
+    if (world.hud <= 0) { return; }
+    camera := world.camera.cast(f32);
+    for (i : it_range(MAX_HEALTH)) {
+        draw_frame(world, select(i < world.player.health, FRAME_HEART_EMPTY, FRAME_HEART), camera + 8.0f + (i * 8).cast(f32), 2, false);
+    }
+    draw_frame(world, FRAME_GEM_ICON, camera + 92.0f, 2, false);
+    draw_text(#format_temp("{}/{}\0", .{ world.player.gems, world.gem_total }, nullptr(Alloc)).ptr, 98, 3, WHITE);
+}
+
+fn draw_ending(world: *World) {
+    if (world.won < 0.8f) { return; }
+    rl.DrawRectangle(0, 40, VIEW, 40, DARK);
+    draw_text("THE GATE IS OPEN", 17, 46, WHITE);
+    draw_text(#format_temp("GEMS {} OF {}\0", .{ world.player.gems, world.gem_total }, nullptr(Alloc)).ptr, 32, 57, GREEN);
+    draw_text("PRESS R", 43, 68, select(floor(world.time * 2.0f).cast(i32) % 2 == 0, GREEN, WHITE));
+}
+
+fn world_draw(world: *World) {
+    rl.ClearBackground(DARK);
+    sky_scroll := (world.camera.cast(f32) * SKY_PARALLAX).cast(i32);
+    level_draw_layer(world.level, LAYER_SKY, sky_scroll, world.time);
+    level_draw_layer(world.level, LAYER_BACK, world.camera, world.time);
+    level_draw_layer(world.level, LAYER_MAIN, world.camera, world.time);
+    for (i : it_range(MAX_ACTORS)) { draw_actor(world, world.actors[i].^); }
+    draw_player(world);
+    level_draw_layer(world.level, LAYER_FRONT, world.camera, world.time);
+    for (i : it_range(MAX_DOTS)) {
+        dot := world.dots[i].^;
+        if (dot.life <= 0) { continue; }
+        rl.DrawPixel(floor(dot.x).cast(i32) - world.camera, floor(dot.y).cast(i32), dot.color);
+    }
+    draw_hud(world);
+    draw_ending(world);
+}

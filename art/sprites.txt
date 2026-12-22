@@ -1,0 +1,275 @@
+# sprite frames, each one goes into a 16x16 cell of assets/sprites.png
+# rows sit on the bottom of the cell, the number is the left column (the 8x8 body starts at column 4)
+# frames marked "ref" are read back from the reference gif
+
+@knight_idle 4 ref
+.oooo....
+.og##g..o
+..####o.#
+..#oog..#
+.g####og#
+.#gggggog
+.ogggg..o
+.o#oo#...
+
+@knight_walk_a 4
+.oooo....
+.og##g...
+..####o.o
+..#oog..#
+.g####og#
+.#gggggo#
+.ogggg..g
+...##....
+...##....
+
+@knight_walk_b 4
+.oooo....
+.og##g..o
+..####o.#
+..#oog..#
+.g####og#
+.#gggggog
+.ogggg..o
+.#o..#...
+
+@knight_jump 4
+.oooo....
+.og##g..o
+..####o.#
+..#oog..#
+#g####og#
+..ggggogo
+.ogggg...
+.#..#o...
+
+@knight_fall 4
+.oooo...#
+.og##g..#
+..####o.#
+..#oog..g
+.g####og.
+.#ggggo..
+.ogggg...
+..#...#..
+
+@knight_swing 4
+.oooo..#.
+.og##g.#.
+..####o#.
+..#oog.g.
+.g####og.
+.#gggggo.
+.ogggg...
+.o#oo#...
+
+@knight_slash 4
+.oooo.......
+.og##g......
+..####o.....
+..#oog......
+.g####ogo...
+.#gggggg####
+.ogggg......
+.#...#......
+
+@knight_climb_a 4
+.ooooo..
+.og##go.
+.o####o#
+.o####og
+.gggggg.
+#gggggg.
+.oggggo.
+.##oo...
+
+@knight_climb_b 4
+.ooooo..
+.og##go.
+#o####o.
+go####o.
+.gggggg.
+.gggggg#
+.oggggo.
+...oo##.
+
+@knight_hurt 3
+..ooooo..
+..og##go.
+..o#o#oo.
+..o####o.
+#.g####g.
+.ggggggo#
+..oggggo.
+..#o..#o.
+
+@skeleton_a 4 ref
+....o...
+..o###o.
+..#####.
+#.#o#o#.
+#..#o#o.
+#..oooo.
+ooog##g.
+g.oooog.
+
+@skeleton_b 4 ref
+....o...
+..o###o.
+#.#####.
+#.#o#o#.
+#..#o#..
+o..goo..
+g.g##go.
+..goooo.
+
+@bat_a 4 ref
+........
+.######.
+#g.##.g#
+#gg##gg#
+g.oooo.g
+.o....o.
+........
+........
+
+@bat_b 4 ref
+##....##
+og#..#go
+.g####g.
+.g.##og.
+..g##g..
+..oooo..
+........
+........
+
+@eye_a 4 ref
+.oggggo.
+.gggggg.
+.gggggg.
+.ggooog.
+.gggggg.
+goggggog
+goggggog
+gggggggg
+
+@eye_b 4 ref
+.oggggo.
+.ggo.og.
+.ggo#og.
+.gg.o.g.
+.gggggg.
+goggggog
+goggggog
+gggggggg
+
+@gem_a 4 ref
+..oo....
+.o##gg..
+.###ggg.
+ggggooog
+.gggoog.
+..ggog..
+...go...
+........
+
+@gem_b 4 ref
+...ooo..
+.og##g..
+.g###gg.
+g###goog
+.##ggog.
+.oggog..
+...go...
+........
+
+@gem_c 4 ref
+...oooo.
+.ogg##o.
+.gg###go
+gg####gg
+o####ggo
+.o##ggo.
+.oogg...
+........
+
+@gem_d 4 ref
+........
+.o#gggo.
+.#ggoogo
+gggoog##
+.ggog##g
+..gg##o.
+...g#g..
+...oo...
+
+@shot 6
+.gg.
+g##g
+g##g
+.gg.
+....
+....
+
+@slash 4
+.##.....
+...##...
+....g#..
+.....g#.
+.....g#.
+....g#..
+...##...
+.##.....
+
+@poof_a 4
+........
+..o##o..
+.o####o.
+.######.
+.######.
+.o####o.
+..o##o..
+........
+
+@poof_b 4
+.g....g.
+g.o##o.g
+..#..#..
+.#....#.
+.#....#.
+..#..#..
+g.o##o.g
+.g....g.
+
+@poof_c 4
+o......o
+...oo...
+.o....o.
+o......o
+o......o
+.o....o.
+...oo...
+o......o
+
+@icon_heart 0
+.g#.g#.
+g#ggggg
+ggggggg
+.ggggg.
+..ggg..
+...g...
+
+@icon_heart_empty 0
+.oo.oo.
+o..o..o
+o.....o
+.o...o.
+..o.o..
+...o...
+
+@icon_gem 0
+..##...
+.###g..
+ggggoo.
+.gggo..
+..go...

@@ -1,0 +1,71 @@
+# tiles drawn for the rest of the level, same palette and rules as tiles.txt
+
+@torch q
+...#.... ....#... ...#.... ...g....
+..##.... ...##... ..##.... ...##...
+..#gg... ..gg#... ..#gg... ..#g#...
+..ggg... ..ggg... ..ggg... ..ggg...
+...g.... ...g.... ...g.... ...g....
+..ooo... ..ooo... ..ooo... ..ooo...
+...o.... ...o.... ...o.... ...o....
+...o.... ...o.... ...o.... ...o....
+
+@spikes -
+........
+.#...#..
+.g...g..
+.g#..g#.
+.gg..gg.
+ggg.ggg.
+gogogogo
+oooooooo
+
+@col_cap -
+g######g
+#gggggg#
+.oggggo.
+..g#gg..
+..g#go..
+..g#go..
+..g#go..
+..g#go..
+
+@col_mid -
+..g#go..
+..g#go..
+..g#go..
+..ggoo..
+..g#go..
+..g#go..
+..g#go..
+..g#go..
+
+@col_base -
+..g#go..
+..g#go..
+..g#go..
+.oggggo.
+.gggggg.
+o######o
+gggggggg
+oooooooo
+
+@grave -
+..gggg..
+.g####g.
+.g#oo#g.
+.g####g.
+.g#oo#g.
+.g####g.
+.ggggggo
+oggggggo
+
+@bones -
+........
+........
+........
+........
+..##....
+.#g#g...
+.####.#.
+#.##.##.

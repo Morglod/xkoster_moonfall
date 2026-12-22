@@ -4,6 +4,12 @@ Second prompt was to clear readme and bundle assets inside exe itself, no game c
 
 Prompt is in [./prompt.txt](./prompt.txt)
 
+[Download link](https://github.com/Morglod/xkoster_moonfall/releases/download/first_commit/xkoster_moonfall.zip)
+
+---
+
+![](./screenshot.png)
+
 # Moonfall
 
 A small platformer in Mox and raylib. The first screen is the reference picture rebuilt 1 to 1. The level goes 8 screens to the right and ends at a gate.

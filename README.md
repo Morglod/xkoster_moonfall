@@ -6,6 +6,12 @@ Prompt is in [./prompt.txt](./prompt.txt)
 
 [Download link](https://github.com/Morglod/xkoster_moonfall/releases/download/first_commit/xkoster_moonfall.zip)
 
+```
+I'm highly against copying games using AI, please make you own games and dont steal other's people work!
+Stealing others people work, leads to less great games created and overall down of real entertainment!
+Never ever do it
+```
+
 ---
 
 ![](./screenshot.png)

@@ -1,4 +1,4 @@
-This is xkoster challenge to copy a game in a single prompt
+This is xkoster challenge to copy a game in a single prompt, written in [mox](https://mox-lang.dev/) using [raylib](https://www.raylib.com/).
 
 Second prompt was to clear readme and bundle assets inside exe itself, no game changes
 
